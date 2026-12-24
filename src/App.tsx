@@ -193,37 +193,24 @@ export default function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-    const handleFaqSubmit = async (e: React.FormEvent) => {
+      const handleFaqSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!faqQuestion.trim()) return;
 
-    setFaqStatus("sending");
-    try {
-      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT.email}`, {
-        method: "POST",
-        keepalive: true, // <-- esta es la línea que se agrega
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          _subject: "Nueva pregunta desde la web de JMR Tech",
-          pregunta: faqQuestion,
-          correo_contacto: faqEmail || "No indicado",
-        }),
-      });
+    const mensaje = `Hola JMR Tech, tengo una consulta desde la web:\n\n"${faqQuestion.trim()}"${
+      faqEmail.trim() ? `\n\nCorreo: ${faqEmail.trim()}` : ""
+    }`;
 
-      if (res.ok) {
-        setFaqStatus("sent");
-        setFaqQuestion("");
-        setFaqEmail("");
-      } else {
-        setFaqStatus("error");
-      }
-    } catch {
-      setFaqStatus("error");
-    }
+    const url = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(
+      mensaje
+    )}`;
+
+    window.open(url, "_blank", "noopener,noreferrer");
+    setFaqStatus("sent");
+    setFaqQuestion("");
+    setFaqEmail("");
   };
+
 
 
   return (
@@ -577,7 +564,7 @@ export default function App() {
             >
               <h3 className="text-xl font-bold text-white">¿Tienes otra duda?</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                Escríbela aquí. Me llega directo al correo para responderte y sumarla a la página.
+                Escríbela aquí y se abrirá tu WhatsApp con el mensaje listo para enviarme.
               </p>
 
               <div className="mt-5 space-y-4">
@@ -614,14 +601,15 @@ export default function App() {
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-60 cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
-                  {faqStatus === "sending" ? "Enviando..." : "Enviar pregunta"}
+                  {faqStatus === "sending" ? "Enviando..." : "Enviar por WhatsApp"}
                 </button>
 
                 {faqStatus === "sent" && (
-                  <p className="text-xs font-medium text-emerald-400">
-                    ¡Listo! Tu pregunta fue enviada. Gracias por escribir.
-                  </p>
-                )}
+  <p className="text-xs font-medium text-emerald-400">
+    ¡Listo! Se abrió WhatsApp con tu pregunta lista para enviar.
+  </p>
+)}
+
                 {faqStatus === "error" && (
                   <p className="text-xs font-medium text-rose-400">
                     No se pudo enviar. Intenta de nuevo o escríbeme por WhatsApp.
