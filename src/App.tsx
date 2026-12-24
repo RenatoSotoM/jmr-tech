@@ -135,9 +135,9 @@ const PROCESS_STEPS = [
   {
     step: "02",
     icon: Clock,
-    title: "Desarrollo rápido",
+    title: "Desarrollo ágil",
     description:
-      "Como base, tu página se arma en un día (o durante un fin de semana) para que al día siguiente ya esté lista para desplegar.",
+      "Armo tu página según el alcance acordado y la agenda disponible. El plazo exacto te lo confirmo al cotizar.",
   },
   {
     step: "03",
@@ -155,10 +155,11 @@ const PROCESS_STEPS = [
   },
 ];
 
+
 const FAQS = [
   {
-    q: "¿Cuánto se demora en estar lista mi página?",
-    a: "Para catálogos web (Plan Emprende y Plan Negocio), la base se crea en un día o un fin de semana y al día siguiente ya puede quedar desplegada. En sistemas a medida, coordinamos entregas semanales.",
+    q: "¿Cuánto tiempo se demora la entrega?",
+    a: "El plazo es variable y se confirma al cotizar. Depende del plan elegido, la entrega oportuna del material (fotos, precios y textos) y la agenda disponible, por lo que no se garantizan entregas en un fin de semana.",
   },
   {
     q: "¿Cuántos cambios puedo pedir antes de que se entregue?",
@@ -172,12 +173,8 @@ const FAQS = [
     q: "¿El dominio .cl queda a mi nombre?",
     a: "Sí. Si eliges un plan con dominio .cl, queda registrado a tu nombre para que mantengas el control total de tu marca.",
   },
-  {
-  q: "¿Cuánto tiempo se demora la entrega?",
-  a: "El plazo es variable y se confirma al cotizar. Depende del plan elegido, la entrega oportuna del material (fotos, precios y textos) y la agenda disponible, por lo que no se garantizan entregas en un fin de semana.",
-},
-
 ];
+
 
 export default function App() {
   const [copied, setCopied] = useState(false);
@@ -483,19 +480,19 @@ export default function App() {
             ))}
           </div>
 
-          <p className="mt-8 text-center text-sm text-slate-400">
+                    <p className="mt-8 text-center text-sm text-slate-400">
             ¿Necesitas algo distinto? Escríbeme y armamos un presupuesto según tus funciones.
           </p>
+
+          <p className="mt-3 text-center text-xs text-slate-500">
+            Los plazos de entrega son variables según la complejidad del proyecto, la
+            recepción del material (fotos, textos y precios) y la agenda disponible. La
+            fecha estimada se confirma al momento de cotizar y no se garantiza entrega en
+            un fin de semana.
+          </p>
         </div>
-
-        <p className="mt-6 text-center text-sm text-slate-400">
-  Los plazos de entrega son variables según la complejidad del proyecto, la
-  recepción del material (fotos, textos y precios) y la agenda disponible. La
-  fecha estimada se confirma al momento de cotizar y no se garantiza entrega en
-  un fin de semana.
-</p>
-
       </section>
+
 
       {/* Cómo trabajamos */}
       <section id="proceso" className="border-t border-slate-800/70 px-5 py-20">
