@@ -191,7 +191,7 @@ export default function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleFaqSubmit = async (e: React.FormEvent) => {
+    const handleFaqSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!faqQuestion.trim()) return;
 
@@ -199,6 +199,7 @@ export default function App() {
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${CONTACT.email}`, {
         method: "POST",
+        keepalive: true, // <-- esta es la línea que se agrega
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
@@ -221,6 +222,7 @@ export default function App() {
       setFaqStatus("error");
     }
   };
+
 
   return (
     <div className="min-h-screen bg-[#0a1024] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
