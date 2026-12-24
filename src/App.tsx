@@ -52,7 +52,7 @@ const CONTACT = {
   whatsappNumber: "56937419552",
   whatsappMessage: "Hola JMR Tech, me interesa cotizar una página.",
   email: "jmrtech.cl@gmail.com",
-  instagramStatus: "Próximamente (@jmrtech.cl)",
+  instagramStatus: "Disponible",
   personalInstagramHandle: "@_m.i.n.i_s.o.t.o_",
   personalInstagramUrl: "https://instagram.com/_m.i.n.i_s.o.t.o_",
 };
@@ -81,9 +81,23 @@ const PROJECTS: Project[] = [
 
 const PLANS = [
   {
+    name: "Landing Simple",
+    price: "$80.000",
+    suffix: "CLP · pago único",
+    description: "Página informativa de una sola vista para presentar tu negocio.",
+    highlight: false,
+    items: [
+      "Diseño adaptable a celular y PC",
+      "Presentación, servicios, galería breve y contacto",
+      "Botones directos a WhatsApp e Instagram",
+      "Sin carrito, sin base de datos ni dominio propio",
+    ],
+    cta: "Cotizar Landing Simple",
+  },
+  {
     name: "Plan Emprende (WSP)",
     price: "$120.000",
-    suffix: "CLP · pago único (o $150k según catálogo)",
+    suffix: "CLP · pago único",
     description: "Ideal para pymes que venden directo por Instagram o WhatsApp.",
     highlight: false,
     items: [
@@ -96,7 +110,7 @@ const PLANS = [
   },
   {
     name: "Plan Negocio (.cl)",
-    price: "$180.000",
+    price: "$150.000",
     suffix: "CLP · primer año",
     description: "Catálogo con carrito a WhatsApp y dirección propia para tu marca.",
     highlight: true,
@@ -110,7 +124,7 @@ const PLANS = [
   },
   {
     name: "Plan Sistema Completo",
-    price: "Desde $320.000",
+    price: "$300.000",
     suffix: "CLP · según alcance",
     description: "Para negocios que necesitan cuentas, base de datos o gestión interna.",
     highlight: false,
@@ -124,6 +138,8 @@ const PLANS = [
   },
 ];
 
+
+
 const PROCESS_STEPS = [
   {
     step: "01",
@@ -131,6 +147,13 @@ const PROCESS_STEPS = [
     title: "Me cuentas tu negocio",
     description:
       "Conversamos por WhatsApp qué productos o servicios vendes, tus colores, logo y qué plan se adapta mejor a ti.",
+    details:
+      "No necesitas tener todo listo ni saber de programación. Con una conversación breve definimos la estructura de tu página, qué secciones conviene incluir y el plan exacto según tu presupuesto.",
+    points: [
+      "Nombre del negocio, logo (si tienes) y tus colores",
+      "Fotos, precios y descripción breve de lo que vendes",
+      "Tu número de WhatsApp e Instagram para recibir pedidos",
+    ],
   },
   {
     step: "02",
@@ -138,6 +161,13 @@ const PROCESS_STEPS = [
     title: "Desarrollo ágil",
     description:
       "Armo tu página según el alcance acordado y la agenda disponible. El plazo exacto te lo confirmo al cotizar.",
+    details:
+      "Construyo el sitio optimizado para que cargue rápido en celular y PC. Te comparto un enlace de vista previa para que veas el avance real antes de publicarla definitivamente.",
+    points: [
+      "Diseño limpio y adaptable a cualquier pantalla",
+      "Configuración de carrito o botones directos a WhatsApp",
+      "Pruebas de velocidad y enlaces antes de tu revisión",
+    ],
   },
   {
     step: "03",
@@ -145,6 +175,13 @@ const PROCESS_STEPS = [
     title: "Cambios sin límite",
     description:
       "La revisas con calma y ajustamos textos, fotos, precios o diseño todas las veces que quieras hasta la entrega final.",
+    details:
+      "Puedes probar la página como si fueras uno de tus clientes y decirme cualquier ajuste que necesites. Iteramos hasta que te sientas 100% conforme con el resultado.",
+    points: [
+      "Ajustes de textos, precios y orden de productos",
+      "Cambios de fotos, colores o tipografías",
+      "Revisión final en celular antes de salir en vivo",
+    ],
   },
   {
     step: "04",
@@ -152,8 +189,16 @@ const PROCESS_STEPS = [
     title: "Entrega o avances semanales",
     description:
       "Se publica lista para vender. Si tu proyecto es un sistema más grande, trabajamos con entregas semanales según lo que necesites.",
+    details:
+      "Publicamos tu página con enlace listo para compartir en Instagram, WhatsApp o tarjetas. Si elegiste dominio .cl, queda configurado y registrado a tu nombre.",
+    points: [
+      "Publicación lista y funcionando con certificado HTTPS",
+      "Configuración de dominio .cl si tu plan lo incluye",
+      "Soporte inicial post-entrega y opción de mejoras futuras",
+    ],
   },
 ];
+
 
 
 const FAQS = [
@@ -182,6 +227,8 @@ export default function App() {
   const [faqQuestion, setFaqQuestion] = useState("");
   const [faqEmail, setFaqEmail] = useState("");
   const [faqStatus, setFaqStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [activeStep, setActiveStep] = useState<number>(0);
+
 
   const whatsappUrl = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(
     CONTACT.whatsappMessage
@@ -411,7 +458,7 @@ export default function App() {
 
       {/* Precios */}
       <section id="precios" className="border-t border-slate-800/70 px-5 py-20">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center">
             <h2 className="text-3xl font-bold tracking-tight text-white">Planes a tu medida</h2>
             <p className="mt-2 text-slate-400">
@@ -419,7 +466,7 @@ export default function App() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {PLANS.map((plan) => (
               <div
                 key={plan.name}
@@ -481,37 +528,105 @@ export default function App() {
       </section>
 
 
-      {/* Cómo trabajamos */}
+            {/* Cómo trabajamos */}
       <section id="proceso" className="border-t border-slate-800/70 px-5 py-20">
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 max-w-2xl">
             <h2 className="text-3xl font-bold tracking-tight text-white">Cómo trabajamos</h2>
             <p className="mt-2 text-slate-400">
-              Enfoque 100% en lo que necesitas: plazos rápidos y cambios ilimitados hasta la entrega.
+              Haz clic en cada paso para ver en detalle cómo avanzamos con tu proyecto.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {PROCESS_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 transition hover:border-cyan-500/40"
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  <item.icon className="h-5 w-5 text-cyan-400" />
-                  <span className="text-xs font-bold tracking-wider text-slate-500">
-                    {item.step}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  {item.description}
-                </p>
-              </div>
-            ))}
+          {/* Pasos seleccionables */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS_STEPS.map((item, index) => {
+              const isActive = activeStep === index;
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={() => setActiveStep(index)}
+                  className={`group relative flex flex-col items-start rounded-2xl border p-6 text-left transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? "border-cyan-500/70 bg-slate-900/90 shadow-lg shadow-cyan-500/10 -translate-y-1"
+                      : "border-slate-800 bg-slate-900/40 hover:border-cyan-500/40 hover:bg-slate-900/70"
+                  }`}
+                >
+                  <div className="mb-4 flex w-full items-center justify-between">
+                    <div
+                      className={`rounded-xl p-2 transition-colors ${
+                        isActive
+                          ? "bg-cyan-500/20 text-cyan-300"
+                          : "bg-slate-800/70 text-cyan-400 group-hover:bg-cyan-500/10"
+                      }`}
+                    >
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    <span
+                      className={`text-xs font-bold tracking-wider transition-colors ${
+                        isActive ? "text-cyan-400" : "text-slate-500"
+                      }`}
+                    >
+                      {item.step}
+                    </span>
+                  </div>
+
+                  <h3 className="text-base font-bold text-white">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                    {item.description}
+                  </p>
+
+                  {/* Indicador activo inferior */}
+                  <span
+                    className={`mt-4 h-1 rounded-full transition-all duration-300 ${
+                      isActive ? "w-12 bg-cyan-400" : "w-4 bg-slate-700 group-hover:w-8 group-hover:bg-cyan-500/50"
+                    }`}
+                  />
+                </button>
+              );
+            })}
           </div>
+
+          {/* Panel de detalle dinámico */}
+          {(() => {
+            const current = PROCESS_STEPS[activeStep];
+            const CurrentIcon = current.icon;
+            return (
+              <div
+                key={current.step}
+                className="mt-6 rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-slate-900/90 to-slate-950/90 p-6 md:p-8 shadow-xl shadow-cyan-500/5 transition-all duration-300 animate-in fade-in"
+              >
+                <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+                  <div className="max-w-xl">
+                    <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
+                      <CurrentIcon className="h-3.5 w-3.5" />
+                      Paso {current.step} de 04
+                    </div>
+                    <h3 className="text-2xl font-bold text-white">{current.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                      {current.details}
+                    </p>
+                  </div>
+
+                  <ul className="space-y-2.5 md:min-w-[300px]">
+                    {current.points.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 rounded-xl border border-slate-800/80 bg-slate-900/60 px-4 py-3 text-sm text-slate-200"
+                      >
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
+
 
       {/* Preguntas frecuentes + Formulario */}
       <section id="faq" className="border-t border-slate-800/70 px-5 py-20">
@@ -662,11 +777,11 @@ export default function App() {
             >
               <InstagramIcon className="h-6 w-6 text-cyan-400" />
               <span className="text-sm font-semibold text-white">Instagram</span>
-              <span className="text-[11px] font-medium text-amber-400">
+              <span className="text-[11px] font-medium text-emerald-400">
                 {CONTACT.instagramStatus}
               </span>
               <span className="text-xs text-slate-400">
-                Mientras tanto: {CONTACT.personalInstagramHandle}
+                {CONTACT.personalInstagramHandle}
               </span>
             </a>
           </div>
