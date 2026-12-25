@@ -98,7 +98,7 @@ const PLANS = [
   },
   {
     name: "Plan Emprende (WSP)",
-    price: "$120.000",
+    price: "$100.000",
     suffix: "CLP · pago único",
     description: "Ideal para pymes que venden directo por Instagram o WhatsApp.",
     highlight: false,
@@ -112,7 +112,7 @@ const PLANS = [
   },
   {
     name: "Plan Negocio (.cl)",
-    price: "$150.000",
+    price: "$120.000",
     suffix: "CLP · primer año",
     description: "Catálogo con carrito a WhatsApp y dirección propia para tu marca.",
     highlight: true,
@@ -126,7 +126,7 @@ const PLANS = [
   },
   {
     name: "Plan Sistema Completo",
-    price: "$300.000",
+    price: "$180.000",
     suffix: "CLP · según alcance",
     description: "Para negocios que necesitan cuentas, base de datos o gestión interna.",
     highlight: false,
