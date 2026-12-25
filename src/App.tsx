@@ -219,7 +219,7 @@ const FAQS = [
   },
   {
     q: "¿Qué pasa si necesito cambiar precios o agregar productos después?",
-    a: "Puedes escribirme cuando lo necesites. Las actualizaciones posteriores parten desde $15.000 CLP según la cantidad de cambios.",
+    a: "Sin mensualidades. Cuando necesites actualizar tu página, los cambios puntuales (precios, horarios, textos, agregar/quitar productos o cambiar fotos) tienen un valor único de $5.000 CLP por solicitud. Si en algún momento necesitas un cambio mayor —como agregar secciones nuevas, rediseñar el sitio o sumar funciones adicionales— se cotiza aparte según alcance.",
   },
   {
     q: "¿El dominio .cl queda a mi nombre?",
