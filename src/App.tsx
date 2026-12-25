@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -18,6 +18,11 @@ import {
 } from "lucide-react";
 
 import { ChatWidget } from "./components/ChatWidget";
+import { ReceiptGenerator } from './components/ReceiptGenerator';
+
+
+
+
 
 const InstagramIcon = ({ className = "h-6 w-6" }: { className?: string }) => (
   <svg
@@ -232,6 +237,23 @@ export default function App() {
   const [activeStep, setActiveStep] = useState<number>(0);
 
   const [projectIndex, setProjectIndex] = useState(0);
+
+    const [showReceipt, setShowReceipt] = useState(
+    window.location.hash === "#comprobante"
+  );
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      setShowReceipt(window.location.hash === "#comprobante");
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  if (showReceipt) {
+    return <ReceiptGenerator />;
+  }
+
 
 const nextProject = () =>
   setProjectIndex((prev) => (prev + 1) % PROJECTS.length);
