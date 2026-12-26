@@ -1023,7 +1023,7 @@ const activeProject = PROJECTS[projectIndex];
               </div>
 
               <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-                En <strong className="text-white">JMR Tech</strong> En JMR Tech ayudo a pymes y emprendedores en Chile a digitalizar su negocio con páginas web rápidas, claras y sin comisiones por venta. Cuento con experiencia en IBM Consulting trabajando en proyectos para el sector financiero (Banco Itaú), lo que me permite entregar soluciones ordenadas, seguras y adaptadas a lo que realmente necesitas, con trato directo desde la idea hasta la publicación.
+                En <strong className="text-white">JMR Tech</strong> ayudo a pymes y emprendedores en Chile a digitalizar su negocio con páginas web rápidas, claras y sin comisiones por venta. Cuento con experiencia en IBM Consulting trabajando en proyectos para el sector financiero (Banco Itaú), lo que me permite entregar soluciones ordenadas, seguras y adaptadas a lo que realmente necesitas, con trato directo desde la idea hasta la publicación.
               </p>
 
               {/* Botones de contacto directo */}
