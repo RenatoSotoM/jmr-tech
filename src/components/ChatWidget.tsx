@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { calcularPrecio, obtenerTemporadaActiva } from "../config/temporadas";
 
 interface ChatWidgetProps {
   whatsappNumber: string;
@@ -28,24 +29,45 @@ const INITIAL_MESSAGE: Message = {
 export function ChatWidget({ whatsappNumber, mycUrl }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
+  const temporada = obtenerTemporadaActiva();
 
   const wspUrl = (text: string) =>
     `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
+
+  const formatPlanPrice = (basePrice: number) => {
+    const p = calcularPrecio(basePrice, temporada.descuento);
+    return p.tieneDescuento ? `${p.final} (antes ${p.original})` : p.original;
+  };
 
   const handleOption = (id: (typeof QUICK_OPTIONS)[number]["id"], label: string) => {
     let reply: Message;
 
     switch (id) {
-      case "precios":
+      case "precios": {
+        const promoHeader =
+          temporada.descuento > 0
+            ? `${temporada.icono ?? ""} Promo ${temporada.nombre}: ${Math.round(
+                temporada.descuento * 100
+              )}% OFF aplicado.\n\n`
+            : "";
         reply = {
           from: "bot",
-          text: "Los valores son:\n• Plan Emprende (WSP): $120.000 CLP pago único ($150k según catálogo).\n• Plan Negocio (.cl): $180.000 CLP el primer año.\n• Sistema Completo: desde $320.000 CLP según alcance.\n\nCambios posteriores desde $15.000 CLP.",
+          text: `${promoHeader}Los valores son:\n• Landing Simple: ${formatPlanPrice(
+            80000
+          )} CLP pago único.\n• Plan Emprende (WSP): ${formatPlanPrice(
+            100000
+          )} CLP pago único.\n• Plan Negocio (.cl): ${formatPlanPrice(
+            120000
+          )} CLP primer año.\n• Sistema Completo: desde ${formatPlanPrice(
+            180000
+          )} CLP según alcance.\n\nCambios posteriores desde $15.000 CLP.`,
           link: {
             label: "Cotizar por WhatsApp",
             href: wspUrl("Hola JMR Tech, me gustaría cotizar uno de los planes."),
           },
         };
         break;
+      }
       case "incluye":
         reply = {
           from: "bot",
@@ -92,11 +114,27 @@ export function ChatWidget({ whatsappNumber, mycUrl }: ChatWidgetProps) {
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {open && (
-        <div className="flex h-[460px] w-[330px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-[#0d152e] shadow-2xl shadow-black/50">
+        <div
+          className="flex h-[460px] w-[330px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border shadow-2xl"
+          style={{
+            borderColor: "var(--border-accent)",
+            backgroundColor: "var(--bg-base)",
+            boxShadow: "var(--glow)",
+          }}
+        >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-800 bg-[#0a1024] px-4 py-3">
+          <div
+            className="flex items-center justify-between border-b px-4 py-3"
+            style={{
+              borderColor: "var(--border-accent)",
+              backgroundColor: "var(--bg-base)",
+            }}
+          >
             <div className="flex items-center gap-2.5">
-              <div className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              <div
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ backgroundColor: "var(--accent)" }}
+              />
               <div>
                 <p className="text-sm font-bold text-white">JMR Tech</p>
                 <p className="text-[11px] text-slate-400">Asistente rápido</p>
@@ -132,9 +170,20 @@ export function ChatWidget({ whatsappNumber, mycUrl }: ChatWidgetProps) {
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                     msg.from === "user"
-                      ? "rounded-br-sm bg-cyan-500 font-medium text-slate-950"
-                      : "rounded-bl-sm border border-slate-800 bg-slate-900/90 text-slate-200"
+                      ? "rounded-br-sm font-medium"
+                      : "rounded-bl-sm border text-slate-200"
                   }`}
+                  style={
+                    msg.from === "user"
+                      ? {
+                          backgroundColor: "var(--accent)",
+                          color: "var(--btn-text)",
+                        }
+                      : {
+                          borderColor: "var(--border-accent)",
+                          backgroundColor: "var(--card-bg)",
+                        }
+                  }
                 >
                   {msg.text}
                   {msg.link && (
@@ -142,7 +191,11 @@ export function ChatWidget({ whatsappNumber, mycUrl }: ChatWidgetProps) {
                       href={msg.link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-400"
+                      className="mt-2.5 flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition hover:opacity-90"
+                      style={{
+                        backgroundColor: "var(--accent)",
+                        color: "var(--btn-text)",
+                      }}
                     >
                       <Send className="h-3 w-3" />
                       {msg.link.label}
@@ -154,14 +207,24 @@ export function ChatWidget({ whatsappNumber, mycUrl }: ChatWidgetProps) {
           </div>
 
           {/* Botones rápidos */}
-          <div className="border-t border-slate-800 bg-[#0a1024] p-3">
+          <div
+            className="border-t p-3"
+            style={{
+              borderColor: "var(--border-accent)",
+              backgroundColor: "var(--bg-base)",
+            }}
+          >
             <div className="flex flex-wrap gap-1.5">
               {QUICK_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => handleOption(opt.id, opt.label)}
-                  className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-cyan-500/60 hover:text-cyan-300 cursor-pointer"
+                  className="rounded-full border px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:opacity-90 cursor-pointer"
+                  style={{
+                    borderColor: "var(--border-accent)",
+                    backgroundColor: "var(--card-bg)",
+                  }}
                 >
                   {opt.label}
                 </button>
@@ -176,7 +239,12 @@ export function ChatWidget({ whatsappNumber, mycUrl }: ChatWidgetProps) {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Cerrar asistente" : "Abrir asistente"}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:scale-105 hover:bg-cyan-400 cursor-pointer"
+        className="flex h-14 w-14 items-center justify-center rounded-full transition hover:scale-105 cursor-pointer"
+        style={{
+          backgroundColor: "var(--accent)",
+          color: "var(--btn-text)",
+          boxShadow: "var(--glow)",
+        }}
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
       </button>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import JSZip from 'jszip';
 import { jsPDF } from 'jspdf';
+import { obtenerTemporadaActiva } from '../config/temporadas';
 
 const PLAN_PRESETS = [
   { name: 'Landing Simple', price: 80000, desc: 'Página informativa de una sola vista, adaptable a celular y PC, con botones directos a WhatsApp e Instagram.' },
@@ -80,6 +81,16 @@ function getNextFolio(records: ReceiptRecord[], currentFolio: string) {
 
 export function ReceiptGenerator() {
   const today = new Date().toISOString().split('T')[0];
+  const temporada = obtenerTemporadaActiva();
+  const descuento = temporada.descuento || 0;
+
+  const applySeasonDiscount = (basePrice: number) =>
+    Math.round(basePrice * (1 - descuento));
+
+  const getDefaultNote = () =>
+    descuento > 0
+      ? `Incluye ${Math.round(descuento * 100)}% de descuento (${temporada.nombre}).`
+      : '';
 
   // Estado del formulario
   const [docType, setDocType] = useState<DocType>('Cotización');
@@ -89,11 +100,11 @@ export function ReceiptGenerator() {
   const [clientContact, setClientContact] = useState('');
   const [selectedPlan, setSelectedPlan] = useState(PLAN_PRESETS[1].name);
   const [description, setDescription] = useState(PLAN_PRESETS[1].desc);
-  const [totalAmount, setTotalAmount] = useState(PLAN_PRESETS[1].price);
+  const [totalAmount, setTotalAmount] = useState(applySeasonDiscount(PLAN_PRESETS[1].price));
   const [paidAmount, setPaidAmount] = useState(0);
   const [status, setStatus] = useState<PaymentStatus>('Pendiente de pago');
   const [method, setMethod] = useState<PaymentMethod>('Transferencia');
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(getDefaultNote());
 
   // Estado de autenticación e historial en la nube (Vercel + Upstash Redis)
   const [adminPassword, setAdminPassword] = useState(() => sessionStorage.getItem('jmr_admin_pw') || '');
@@ -161,9 +172,10 @@ export function ReceiptGenerator() {
     setSelectedPlan(planName);
     const preset = PLAN_PRESETS.find((p) => p.name === planName);
     if (preset) {
-      setTotalAmount(preset.price);
+      const finalPrice = applySeasonDiscount(preset.price);
+      setTotalAmount(finalPrice);
       setDescription(preset.desc);
-      setPaidAmount(status === 'Pagado' ? preset.price : 0);
+      setPaidAmount(status === 'Pagado' ? finalPrice : 0);
     }
   };
 
@@ -176,7 +188,7 @@ export function ReceiptGenerator() {
     setFolio(getNextFolio(records, folio));
     setClientName('');
     setClientContact('');
-    setNotes('');
+    setNotes(getDefaultNote());
     setDate(today);
     setDocType('Cotización');
     setStatus('Pendiente de pago');
@@ -470,6 +482,19 @@ export function ReceiptGenerator() {
               </button>
             </div>
 
+            {descuento > 0 && (
+              <div
+                className="rounded-xl border px-3 py-2 text-xs font-medium"
+                style={{
+                  borderColor: 'var(--border-accent)',
+                  backgroundColor: 'var(--card-bg)',
+                  color: 'var(--accent)',
+                }}
+              >
+                {temporada.icono} Promo activa: {temporada.nombre} ({Math.round(descuento * 100)}% OFF aplicado a los planes)
+              </div>
+            )}
+
             <div>
               <label className="block text-xs text-slate-400 mb-1">Tipo de documento</label>
               <select
@@ -534,11 +559,15 @@ export function ReceiptGenerator() {
                 onChange={(e) => handlePlanChange(e.target.value)}
                 className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:border-cyan-500 outline-none"
               >
-                {PLAN_PRESETS.map((p) => (
-                  <option key={p.name} value={p.name}>
-                    {p.name} ({formatCLP(p.price)})
-                  </option>
-                ))}
+                {PLAN_PRESETS.map((p) => {
+                  const finalPrice = applySeasonDiscount(p.price);
+                  return (
+                    <option key={p.name} value={p.name}>
+                      {p.name} ({formatCLP(finalPrice)}
+                      {descuento > 0 ? ` · antes ${formatCLP(p.price)}` : ''})
+                    </option>
+                  );
+                })}
               </select>
             </div>
 

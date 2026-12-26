@@ -19,6 +19,11 @@ import {
 
 import { ChatWidget } from "./components/ChatWidget";
 import { ReceiptGenerator } from './components/ReceiptGenerator';
+import {
+  obtenerTemporadaActiva,
+  aplicarTemaGlobal,
+  calcularPrecio,
+} from "./config/temporadas";
 
 
 
@@ -89,7 +94,7 @@ const PROJECTS: Project[] = [
 const PLANS = [
   {
     name: "Landing Simple",
-    price: "$80.000",
+    basePrice: 80000,
     suffix: "CLP · pago único",
     description: "Página informativa de una sola vista para presentar tu negocio.",
     highlight: false,
@@ -103,7 +108,7 @@ const PLANS = [
   },
   {
     name: "Plan Emprende (WSP)",
-    price: "$100.000",
+    basePrice: 100000,
     suffix: "CLP · pago único",
     description: "Ideal para pymes que venden directo por Instagram o WhatsApp.",
     highlight: false,
@@ -117,7 +122,7 @@ const PLANS = [
   },
   {
     name: "Plan Negocio (.cl)",
-    price: "$120.000",
+    basePrice: 120000,
     suffix: "CLP · primer año",
     description: "Catálogo con carrito a WhatsApp y dirección propia para tu marca.",
     highlight: true,
@@ -131,7 +136,8 @@ const PLANS = [
   },
   {
     name: "Plan Sistema Completo",
-    price: "$180.000",
+    basePrice: 180000,
+    desde: true,
     suffix: "CLP · según alcance",
     description: "Para negocios que necesitan cuentas, base de datos o gestión interna.",
     highlight: false,
@@ -238,7 +244,13 @@ export default function App() {
 
   const [projectIndex, setProjectIndex] = useState(0);
 
-    const [showReceipt, setShowReceipt] = useState(
+  const temporada = obtenerTemporadaActiva();
+
+  useEffect(() => {
+    aplicarTemaGlobal(temporada);
+  }, [temporada]);
+
+  const [showReceipt, setShowReceipt] = useState(
     window.location.hash === "#comprobante"
   );
 
@@ -296,9 +308,18 @@ const activeProject = PROJECTS[projectIndex];
 
 
   return (
-    <div className="min-h-screen bg-[#0a1024] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div
+      className="min-h-screen text-slate-100"
+      style={{ background: "var(--bg-gradient)" }}
+    >
       {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-slate-800/70 bg-[#0a1024]/85 backdrop-blur-md">
+      <header
+        className="sticky top-0 z-50 border-b backdrop-blur-md"
+        style={{
+          backgroundColor: "color-mix(in srgb, var(--bg-base) 85%, transparent)",
+          borderColor: "var(--border-accent)",
+        }}
+      >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
           <a href="#inicio" className="flex items-center gap-3">
             <img
@@ -307,7 +328,7 @@ const activeProject = PROJECTS[projectIndex];
               className="h-10 w-10 rounded-full object-cover ring-1 ring-slate-700/80"
             />
             <span className="text-lg font-bold tracking-tight text-white">
-              JMR <span className="font-normal text-cyan-400">Tech</span>
+              JMR <span className="font-normal" style={{ color: "var(--accent)" }}>Tech</span>
             </span>
           </a>
 
@@ -333,7 +354,12 @@ const activeProject = PROJECTS[projectIndex];
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition hover:opacity-90"
+            style={{
+              backgroundColor: "var(--accent)",
+              color: "var(--btn-text)",
+              boxShadow: "var(--glow)",
+            }}
           >
             <MessageCircle className="h-4 w-4" />
             <span>Cotizar</span>
@@ -341,21 +367,72 @@ const activeProject = PROJECTS[projectIndex];
         </div>
       </header>
 
+      {/* Banner de temporada */}
+      {temporada.descuento > 0 && (
+        <section className="px-5 pt-6">
+          <div
+            className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 rounded-2xl border p-5 sm:flex-row sm:px-7"
+            style={{
+              backgroundColor: "var(--card-bg)",
+              borderColor: "var(--border-accent)",
+              boxShadow: "var(--glow)",
+            }}
+          >
+            <div className="text-center sm:text-left">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
+                style={{
+                  backgroundColor: "var(--accent)",
+                  color: "var(--btn-text)",
+                }}
+              >
+                {temporada.icono} {temporada.nombre} ·{" "}
+                {Math.round(temporada.descuento * 100)}% OFF
+              </span>
+              {temporada.titulo && (
+                <h2 className="mt-2.5 text-xl font-extrabold text-white sm:text-2xl">
+                  {temporada.titulo}
+                </h2>
+              )}
+              {temporada.mensaje && (
+                <p className="mt-1 text-sm text-slate-300">{temporada.mensaje}</p>
+              )}
+            </div>
+
+            {temporada.imagen && (
+              <img
+                src={temporada.imagen}
+                alt={temporada.nombre}
+                className="max-h-40 w-auto shrink-0 rounded-xl object-contain"
+              />
+            )}
+          </div>
+        </section>
+      )}
+
       {/* Hero */}
       <section id="inicio" className="relative overflow-hidden px-5 py-20 md:py-28">
-        <div className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-cyan-500/15 blur-3xl" />
+        <div
+          className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+          style={{ backgroundColor: "var(--accent)" }}
+        />
 
         <div className="relative mx-auto max-w-4xl text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-medium text-cyan-300">
+          <div
+            className="mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium"
+            style={{
+              borderColor: "var(--border-accent)",
+              backgroundColor: "var(--card-bg)",
+              color: "var(--accent)",
+            }}
+          >
             <Sparkles className="h-3.5 w-3.5" />
             <span>Desarrollo web para pymes en Chile</span>
           </div>
 
           <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl">
             Páginas web y sistemas a medida para tu{" "}
-            <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-              negocio
-            </span>
+            <span style={{ color: "var(--accent)" }}>negocio</span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base text-slate-300 sm:text-lg">
@@ -368,7 +445,12 @@ const activeProject = PROJECTS[projectIndex];
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-6 py-3.5 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition hover:opacity-90 sm:w-auto"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "var(--btn-text)",
+                boxShadow: "var(--glow)",
+              }}
             >
               <MessageCircle className="h-4 w-4" />
               Hablar por WhatsApp
@@ -389,9 +471,13 @@ const activeProject = PROJECTS[projectIndex];
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-4"
+                className="rounded-2xl border p-4"
+                style={{
+                  borderColor: "var(--border-accent)",
+                  backgroundColor: "var(--card-bg)",
+                }}
               >
-                <item.icon className="mb-2 h-5 w-5 text-cyan-400" />
+                <item.icon className="mb-2 h-5 w-5" style={{ color: "var(--accent)" }} />
                 <h3 className="text-sm font-semibold text-white">{item.title}</h3>
                 <p className="mt-1 text-xs text-slate-400">{item.text}</p>
               </div>
@@ -551,54 +637,111 @@ const activeProject = PROJECTS[projectIndex];
             <p className="mt-2 text-slate-400">
               Elige la base que necesita tu negocio. Cambios o mejoras posteriores desde $15.000 CLP.
             </p>
+
+            {temporada.descuento > 0 && (
+              <div className="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
+                {temporada.personajePlanes && (
+                  <img
+                    src={temporada.personajePlanes}
+                    alt={temporada.nombre}
+                    className="h-24 w-24 object-contain sm:h-28 sm:w-28"
+                    style={{ filter: "drop-shadow(0 0 18px var(--accent))" }}
+                  />
+                )}
+                <div className="text-center sm:text-left">
+                  <span
+                    className="inline-block rounded-full px-3 py-1 text-xs font-bold"
+                    style={{
+                      backgroundColor: "var(--accent)",
+                      color: "var(--btn-text)",
+                    }}
+                  >
+                    {temporada.icono} {Math.round(temporada.descuento * 100)}% OFF activo
+                  </span>
+                  {temporada.textoPoder && (
+                    <p className="mt-1.5 text-sm text-slate-300">{temporada.textoPoder}</p>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                className={`flex flex-col justify-between rounded-2xl border p-7 ${
-                  plan.highlight
-                    ? "border-cyan-500/60 bg-slate-900/80 shadow-lg shadow-cyan-500/10"
-                    : "border-slate-800 bg-slate-900/40"
-                }`}
-              >
-                <div>
-                  <h3 className="text-xl font-bold text-white">{plan.name}</h3>
-                  <p className="mt-1 text-sm text-slate-400">{plan.description}</p>
+            {PLANS.map((plan) => {
+              const precio = calcularPrecio(plan.basePrice, temporada.descuento);
+              return (
+                <div
+                  key={plan.name}
+                  className="flex flex-col justify-between rounded-2xl border p-7 transition-transform hover:-translate-y-1"
+                  style={{
+                    backgroundColor: "var(--card-bg)",
+                    borderColor: plan.highlight
+                      ? "var(--accent)"
+                      : "var(--border-accent)",
+                    boxShadow: plan.highlight ? "var(--glow)" : undefined,
+                  }}
+                >
+                  <div>
+                    <h3 className="text-xl font-bold text-white">{plan.name}</h3>
+                    <p className="mt-1 text-sm text-slate-400">{plan.description}</p>
 
-                  <div className="mt-5">
-                    <span className="text-3xl font-extrabold text-white">{plan.price}</span>
-                    <p className="mt-1 text-xs text-slate-400">{plan.suffix}</p>
+                    <div className="mt-5">
+                      {precio.tieneDescuento ? (
+                        <div className="flex flex-col">
+                          <span className="precio-borrado w-fit text-sm">
+                            {precio.original}
+                          </span>
+                          <span className="precio-nuevo mt-1 text-3xl font-extrabold">
+                            {plan.desde ? `Desde ${precio.final}` : precio.final}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-3xl font-extrabold text-white">
+                          {plan.desde ? `Desde ${precio.original}` : precio.original}
+                        </span>
+                      )}
+                      <p className="mt-1 text-xs text-slate-400">{plan.suffix}</p>
+                    </div>
+
+                    <ul className="mt-6 space-y-2.5">
+                      {plan.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5 text-sm text-slate-300">
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0"
+                            style={{ color: "var(--accent)" }}
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <ul className="mt-6 space-y-2.5">
-                    {plan.items.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 text-sm text-slate-300">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <a
+                    href={`https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(
+                      `Hola JMR Tech, me interesa el plan "${plan.name}".`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${
+                      plan.highlight
+                        ? "hover:opacity-90"
+                        : "border border-slate-700 bg-slate-800 text-white hover:bg-slate-700"
+                    }`}
+                    style={
+                      plan.highlight
+                        ? {
+                            backgroundColor: "var(--accent)",
+                            color: "var(--btn-text)",
+                          }
+                        : undefined
+                    }
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    {plan.cta}
+                  </a>
                 </div>
-
-                <a
-                  href={`https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(
-                    `Hola JMR Tech, me interesa el plan "${plan.name}".`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${
-                    plan.highlight
-                      ? "bg-cyan-500 text-slate-950 hover:bg-cyan-400"
-                      : "border border-slate-700 bg-slate-800 text-white hover:bg-slate-700"
-                  }`}
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  {plan.cta}
-                </a>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
                     <p className="mt-8 text-center text-sm text-slate-400">

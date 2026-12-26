@@ -1,7 +1,57 @@
 @import "tailwindcss";
 
+:root {
+  --bg-base: #0b132b;
+  --bg-gradient: radial-gradient(circle at top, rgba(0, 229, 255, 0.14), transparent 55%), #0b132b;
+  --card-bg: rgba(15, 23, 42, 0.85);
+  --accent: #00e5ff;
+  --accent-hover: #67e8f9;
+  --border-accent: rgba(0, 229, 255, 0.35);
+  --glow: 0 0 22px rgba(0, 229, 255, 0.2);
+  --btn-text: #0b132b;
+}
+
 html {
   scroll-behavior: smooth;
-  background-color: #0a1024;
+  background-color: var(--bg-base);
   color: #f8fafc;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: #f8fafc;
+  margin: 0;
+}
+
+/* Línea de energía que tacha el precio anterior */
+.precio-borrado {
+  position: relative;
+  display: inline-block;
+  color: #9ca3af;
+}
+
+.precio-borrado::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 50%;
+  height: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  animation: rayoPoder 0.6s ease-out forwards;
+}
+
+@keyframes rayoPoder {
+  to {
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+
+/* Brillo del precio final con descuento */
+.precio-nuevo {
+  color: var(--accent);
+  text-shadow: 0 0 14px var(--accent);
 }
