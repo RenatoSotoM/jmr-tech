@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Copy,
   ExternalLink,
   Mail,
   MessageCircle,
@@ -65,9 +64,12 @@ const CONTACT = {
   whatsappMessage: "Hola JMR Tech, me interesa cotizar una página.",
   email: "jmrtech.cl@gmail.com",
   instagramStatus: "Disponible",
+  instagramHandle: "@jmrtech.cl",
+  instagramUrl: "https://instagram.com/jmrtech.cl",
   personalInstagramHandle: "@_m.i.n.i_s.o.t.o_",
   personalInstagramUrl: "https://instagram.com/_m.i.n.i_s.o.t.o_",
 };
+
 
 const PROJECTS: Project[] = [
   {
@@ -344,6 +346,9 @@ const activeProject = PROJECTS[projectIndex];
             </a>
             <a href="#faq" className="transition hover:text-white">
               FAQ
+            </a>
+            <a href="#nosotros" className="transition hover:text-white">
+              Sobre nosotros
             </a>
             <a href="#contacto" className="transition hover:text-white">
               Contacto
@@ -857,7 +862,6 @@ const activeProject = PROJECTS[projectIndex];
         </div>
       </section>
 
-
       {/* Preguntas frecuentes + Formulario */}
       <section id="faq" className="border-t border-slate-800/70 px-5 py-20">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-5">
@@ -885,9 +889,10 @@ const activeProject = PROJECTS[projectIndex];
                     >
                       <span>{faq.q}</span>
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-cyan-400 transition-transform ${
+                        className={`h-4 w-4 shrink-0 transition-transform ${
                           isOpen ? "rotate-180" : ""
                         }`}
+                        style={{ color: "var(--accent)" }}
                       />
                     </button>
                     {isOpen && (
@@ -943,7 +948,11 @@ const activeProject = PROJECTS[projectIndex];
                 <button
                   type="submit"
                   disabled={faqStatus === "sending"}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                  style={{
+                    backgroundColor: "var(--accent)",
+                    color: "var(--btn-text)",
+                  }}
                 >
                   <Send className="h-4 w-4" />
                   {faqStatus === "sending" ? "Enviando..." : "Enviar por WhatsApp"}
@@ -966,61 +975,119 @@ const activeProject = PROJECTS[projectIndex];
         </div>
       </section>
 
-      {/* Red de contacto */}
-      <section id="contacto" className="border-t border-slate-800/70 px-5 py-20">
-        <div className="mx-auto max-w-4xl rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900/80 to-slate-950 p-8 text-center md:p-12">
-          <h2 className="text-3xl font-bold text-white">Hablemos de tu página</h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-400">
-            Escríbeme directo por cualquiera de estos canales y cuéntame qué vende tu negocio.
-          </p>
+      {/* Sobre nosotros */}
+      <section id="nosotros" className="border-t border-slate-800/70 px-5 py-20">
+        <div className="mx-auto max-w-6xl">
+          <div
+            className="grid grid-cols-1 items-center gap-8 rounded-3xl border p-6 md:grid-cols-12 md:p-10"
+            style={{
+              backgroundColor: "var(--card-bg)",
+              borderColor: "var(--border-accent)",
+              boxShadow: "var(--glow)",
+            }}
+          >
+            {/* Foto */}
+            <div className="flex justify-center md:col-span-4">
+              <div
+                className="relative h-56 w-56 overflow-hidden rounded-2xl border-2 sm:h-64 sm:w-64"
+                style={{ borderColor: "var(--border-accent)" }}
+              >
+                <img
+                  src="/img/renato.jpg"
+                  alt="Renato Soto - Owner de JMR Tech"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+            </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-col items-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition hover:border-cyan-500/50"
-            >
-              <MessageCircle className="h-6 w-6 text-cyan-400" />
-              <span className="text-sm font-semibold text-white">WhatsApp</span>
-              <span className="text-xs text-slate-400">Respuesta rápida</span>
-            </a>
+            {/* Bio + Datos de contacto */}
+            <div className="space-y-5 text-center md:col-span-8 md:text-left">
+              <div>
+                <span
+                  className="inline-block rounded-full border px-3 py-1 text-xs font-semibold"
+                  style={{
+                    borderColor: "var(--border-accent)",
+                    color: "var(--accent)",
+                  }}
+                >
+                  Sobre nosotros
+                </span>
+                <h2 className="mt-3 text-3xl font-bold tracking-tight text-white">
+                  Renato Soto
+                </h2>
+                <p className="mt-1 text-sm font-medium" style={{ color: "var(--accent)" }}>
+                  Ingeniero en Informática (egresado UBO) · Owner de JMR Tech
+                </p>
+              </div>
 
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition hover:border-cyan-500/50 cursor-pointer"
-            >
-              <Mail className="h-6 w-6 text-cyan-400" />
-              <span className="text-sm font-semibold text-white">Correo</span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                {copied ? "¡Copiado!" : CONTACT.email}
-                {!copied && <Copy className="h-3 w-3" />}
-              </span>
-            </button>
+              <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                En <strong className="text-white">JMR Tech</strong> En JMR Tech ayudo a pymes y emprendedores en Chile a digitalizar su negocio con páginas web rápidas, claras y sin comisiones por venta. Cuento con experiencia en IBM Consulting trabajando en proyectos para el sector financiero (Banco Itaú), lo que me permite entregar soluciones ordenadas, seguras y adaptadas a lo que realmente necesitas, con trato directo desde la idea hasta la publicación.
+              </p>
 
-            <a
-              href={CONTACT.personalInstagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-col items-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition hover:border-cyan-500/50"
-            >
-              <InstagramIcon className="h-6 w-6 text-cyan-400" />
-              <span className="text-sm font-semibold text-white">Instagram</span>
-              <span className="text-[11px] font-medium text-emerald-400">
-                {CONTACT.instagramStatus}
-              </span>
-              <span className="text-xs text-slate-400">
-                {CONTACT.personalInstagramHandle}
-              </span>
-            </a>
+              {/* Botones de contacto directo */}
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1 md:justify-start">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition hover:opacity-90"
+                  style={{
+                    backgroundColor: "var(--accent)",
+                    color: "var(--btn-text)",
+                  }}
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp
+                </a>
+
+                <a
+                  href={CONTACT.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                >
+                  <InstagramIcon className="h-4 w-4" />
+                  {CONTACT.instagramHandle}
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
+                >
+                  {copied ? (
+                    <Check className="h-4 w-4" style={{ color: "var(--accent)" }} />
+                  ) : (
+                    <Mail className="h-4 w-4" />
+                  )}
+                  <span>{copied ? "Correo copiado" : CONTACT.email}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/70 px-5 py-8 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} JMR Tech · Desarrollo web para pymes en Chile
+      <footer
+        id="contacto"
+        className="border-t border-slate-800/70 px-5 py-8 text-center text-xs text-slate-500"
+      >
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 sm:flex-row">
+          <span>© {new Date().getFullYear()} JMR Tech · Desarrollo web para pymes en Chile</span>
+          <a
+            href={CONTACT.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 transition hover:text-white"
+            style={{ color: "var(--accent)" }}
+          >
+            <InstagramIcon className="h-3.5 w-3.5" />
+            <span>{CONTACT.instagramHandle}</span>
+          </a>
+        </div>
       </footer>
 
       <ChatWidget
