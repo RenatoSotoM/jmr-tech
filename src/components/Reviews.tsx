@@ -245,8 +245,19 @@ export function Reviews() {
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               {clientesConfiaron.map((cliente) => {
                 if (brokenLogos[cliente.id]) return null;
+                const href = cliente.webUrl || cliente.instagramUrl;
+                const linkLabel = cliente.webUrl
+                  ? `Visitar web de ${cliente.nombre}`
+                  : cliente.instagramUrl
+                    ? `Ver Instagram de ${cliente.nombre}`
+                    : `${cliente.nombre} · ${cliente.rubro}`;
+
                 const pillContent = (
-                  <div className="flex items-center gap-2.5 rounded-xl border border-[#c5d4e6] bg-white/95 px-3.5 py-2 opacity-75 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0 dark:border-[#2a4361] dark:bg-[#e8eef5]">
+                  <div
+                    className={`flex h-28 w-28 items-center justify-center overflow-hidden rounded-t-full rounded-bl-full rounded-br-2xl border-[3px] border-[#dce9f9] bg-white opacity-90 grayscale transition duration-200 hover:scale-105 hover:opacity-100 hover:grayscale-0 sm:h-32 sm:w-32 dark:border-[#cfe2fa] dark:bg-[#e8eef5] ${
+                      href ? "cursor-pointer" : ""
+                    }`}
+                  >
                     <img
                       src={cliente.logoUrl}
                       alt={cliente.nombre}
@@ -254,31 +265,25 @@ export function Reviews() {
                       onError={() =>
                         setBrokenLogos((prev) => ({ ...prev, [cliente.id]: true }))
                       }
-                      className="h-8 w-auto max-w-[110px] object-contain"
+                      className="h-full w-full object-cover"
                     />
-                    <div className="text-left leading-tight">
-                      <p className="text-xs font-bold text-[#0f2238]">
-                        {cliente.nombre}
-                      </p>
-                      <p className="text-[10px] text-[#3b5573]">
-                        {cliente.rubro}
-                      </p>
-                    </div>
                   </div>
                 );
 
-                return cliente.url ? (
+                return href ? (
                   <a
                     key={cliente.id}
-                    href={cliente.url}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={`${cliente.nombre} · ${cliente.rubro}`}
+                    title={linkLabel}
+                    aria-label={linkLabel}
+                    className="cursor-pointer"
                   >
                     {pillContent}
                   </a>
                 ) : (
-                  <div key={cliente.id} title={`${cliente.nombre} · ${cliente.rubro}`}>
+                  <div key={cliente.id} title={linkLabel}>
                     {pillContent}
                   </div>
                 );
