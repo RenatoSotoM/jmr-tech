@@ -11,6 +11,7 @@ import { NoticeAndTerms } from "./components/NoticeAndTerms";
 import { PlanModal } from "./components/PlanModal";
 import { Plans } from "./components/Plans";
 import { ReceiptGenerator } from "./components/ReceiptGenerator";
+import { Reviews } from "./components/Reviews";
 import { SeasonBanner } from "./components/SeasonBanner";
 import { getActiveSeason } from "./config/temporadas";
 import { buildWhatsappUrl } from "./data/contact";
@@ -84,6 +85,7 @@ export default function App() {
           onSelectPlan={setSelectedPlan}
         />
         <EmprendeSimulator onSimulateWhatsapp={setFakeWspMessage} />
+        <Reviews />
         <NoticeAndTerms />
 
         <section
