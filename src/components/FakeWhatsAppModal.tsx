@@ -5,7 +5,11 @@ interface FakeWhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   orderMessage: string;
+  replyMessage?: string;
 }
+
+const DEFAULT_REPLY =
+  "¡Hola! Recibimos tu pedido. En unos minutos te confirmamos disponibilidad y coordinación de entrega.";
 
 type AnimationStep = "preparing" | "sent" | "typing" | "replied";
 
@@ -13,6 +17,7 @@ export function FakeWhatsAppModal({
   isOpen,
   onClose,
   orderMessage,
+  replyMessage = DEFAULT_REPLY,
 }: FakeWhatsAppModalProps) {
   const [step, setStep] = useState<AnimationStep>("preparing");
 
@@ -107,10 +112,7 @@ export function FakeWhatsAppModal({
           {step === "replied" && (
             <div className="flex justify-start">
               <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-[#202c33] px-3.5 py-2.5 text-slate-100 shadow">
-                <p className="leading-relaxed">
-                  ¡Hola! Recibimos tu pedido. En unos minutos te confirmamos disponibilidad
-                  y coordinación de entrega.
-                </p>
+                <p className="leading-relaxed">{replyMessage}</p>
                 <p className="mt-1 text-right text-[10px] text-slate-400">Ahora</p>
               </div>
             </div>

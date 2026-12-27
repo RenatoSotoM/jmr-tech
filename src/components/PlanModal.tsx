@@ -23,7 +23,7 @@ interface PlanModalProps {
   season: PromoSeason | null;
   theme: "dark" | "light";
   onClose: () => void;
-  onPreviewFakeWsp: (message: string) => void;
+  onPreviewFakeWsp: (message: string, replyMessage?: string) => void;
 }
 
 type ModalTab = "condiciones" | "ejemplo";
@@ -204,7 +204,7 @@ export function PlanModal({
                 <div className="rounded-xl border border-[#c5d4e6] bg-[#e8eef5] p-4 dark:border-[#2a4361] dark:bg-[#101c2b]">
                   <div className="mb-3 flex items-center justify-between border-b border-[#c5d4e6] pb-2 dark:border-[#2a4361]">
                     <span className="text-xs font-bold text-[#0f2238] dark:text-[#e8eef5]">
-                      TuNegocio.cl (Vista única)
+                      Tu Negocio (Vista única)
                     </span>
                     <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-sky-400/15 dark:text-sky-400">
                       Responsive
@@ -222,7 +222,8 @@ export function PlanModal({
                       type="button"
                       onClick={() =>
                         onPreviewFakeWsp(
-                          "Hola, vi tu Landing Simple y quiero consultar por un servicio."
+                          "Hola, vi tu página web y quiero consultar por un servicio.",
+                          "¡Hola! Gracias por escribirnos. ¿En qué servicio te podemos ayudar?"
                         )
                       }
                       className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-[#f8fafc] transition hover:bg-sky-600 dark:bg-sky-400 dark:text-[#0f172a] dark:hover:bg-blue-400"

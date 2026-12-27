@@ -27,7 +27,10 @@ function getInitialTheme(): Theme {
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
-  const [fakeWspMessage, setFakeWspMessage] = useState<string | null>(null);
+  const [fakeWspPreview, setFakeWspPreview] = useState<{
+    message: string;
+    replyMessage?: string;
+  } | null>(null);
   const [faqOpen, setFaqOpen] = useState(false);
 
   const [showReceipt, setShowReceipt] = useState(
@@ -84,7 +87,9 @@ export default function App() {
           theme={theme}
           onSelectPlan={setSelectedPlan}
         />
-        <EmprendeSimulator onSimulateWhatsapp={setFakeWspMessage} />
+        <EmprendeSimulator
+          onSimulateWhatsapp={(message) => setFakeWspPreview({ message })}
+        />
         <Reviews />
         <NoticeAndTerms />
 
@@ -108,16 +113,17 @@ export default function App() {
         season={activeSeason}
         theme={theme}
         onClose={() => setSelectedPlan(null)}
-        onPreviewFakeWsp={(msg) => {
+        onPreviewFakeWsp={(message, replyMessage) => {
           setSelectedPlan(null);
-          setFakeWspMessage(msg);
+          setFakeWspPreview({ message, replyMessage });
         }}
       />
 
       <FakeWhatsAppModal
-        isOpen={fakeWspMessage !== null}
-        onClose={() => setFakeWspMessage(null)}
-        orderMessage={fakeWspMessage ?? ""}
+        isOpen={fakeWspPreview !== null}
+        onClose={() => setFakeWspPreview(null)}
+        orderMessage={fakeWspPreview?.message ?? ""}
+        replyMessage={fakeWspPreview?.replyMessage}
       />
     </div>
   );
