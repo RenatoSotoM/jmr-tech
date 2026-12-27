@@ -9,6 +9,7 @@ import {
   Unlock,
   X,
 } from "lucide-react";
+import { clientesConfiaron } from "../data/clientes";
 
 interface Review {
   id: string;
@@ -66,6 +67,7 @@ export function Reviews() {
   });
   const [tokenInput, setTokenInput] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [brokenLogos, setBrokenLogos] = useState<Record<string, boolean>>({});
 
   const carouselRef = useRef<HTMLDivElement>(null);
 
@@ -196,7 +198,7 @@ export function Reviews() {
     >
       <div className="mx-auto max-w-6xl">
         {/* Cabecera */}
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold tracking-tight text-[#0f2238] sm:text-3xl dark:text-[#e8eef5]">
@@ -230,17 +232,72 @@ export function Reviews() {
             <p className="mt-1.5 text-sm text-[#3b5573] dark:text-[#b8cbe0]">
               Negocios reales que ya cuentan con su web o sistema propio.
             </p>
+          </div>
+        </div>
 
-            {/* Promedio y total sobre TODAS las reseñas */}
-            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#c5d4e6] bg-[#f4f7fb] px-3 py-1 font-bold text-[#0f2238] dark:border-[#2a4361] dark:bg-[#17283d] dark:text-[#e8eef5]">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                <span>{total > 0 ? average.toFixed(1) : "0.0"} / 5.0</span>
-              </div>
-              <span className="text-[#3b5573] dark:text-[#b8cbe0]">
-                {total} {total === 1 ? "reseña" : "reseñas"}
-              </span>
+        {/* Franja de logos de clientes */}
+        <div className="mb-6">
+          {clientesConfiaron.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#c5d4e6] bg-[#f4f7fb]/80 px-4 py-3 text-center text-xs font-medium text-[#3b5573] dark:border-[#2a4361] dark:bg-[#17283d]/70 dark:text-[#b8cbe0]">
+              Tu marca puede ser la próxima en aparecer aquí
             </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              {clientesConfiaron.map((cliente) => {
+                if (brokenLogos[cliente.id]) return null;
+                const pillContent = (
+                  <div className="flex items-center gap-2.5 rounded-xl border border-[#c5d4e6] bg-white/95 px-3.5 py-2 opacity-75 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0 dark:border-[#2a4361] dark:bg-[#e8eef5]">
+                    <img
+                      src={cliente.logoUrl}
+                      alt={cliente.nombre}
+                      loading="lazy"
+                      onError={() =>
+                        setBrokenLogos((prev) => ({ ...prev, [cliente.id]: true }))
+                      }
+                      className="h-8 w-auto max-w-[110px] object-contain"
+                    />
+                    <div className="text-left leading-tight">
+                      <p className="text-xs font-bold text-[#0f2238]">
+                        {cliente.nombre}
+                      </p>
+                      <p className="text-[10px] text-[#3b5573]">
+                        {cliente.rubro}
+                      </p>
+                    </div>
+                  </div>
+                );
+
+                return cliente.url ? (
+                  <a
+                    key={cliente.id}
+                    href={cliente.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`${cliente.nombre} · ${cliente.rubro}`}
+                  >
+                    {pillContent}
+                  </a>
+                ) : (
+                  <div key={cliente.id} title={`${cliente.nombre} · ${cliente.rubro}`}>
+                    {pillContent}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Barra de promedio + controles de carrusel y botón Dejar mi reseña */}
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Promedio y total sobre TODAS las reseñas */}
+          <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#c5d4e6] bg-[#f4f7fb] px-3 py-1 font-bold text-[#0f2238] dark:border-[#2a4361] dark:bg-[#17283d] dark:text-[#e8eef5]">
+              <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+              <span>{total > 0 ? average.toFixed(1) : "0.0"} / 5.0</span>
+            </div>
+            <span className="text-[#3b5573] dark:text-[#b8cbe0]">
+              {total} {total === 1 ? "reseña" : "reseñas"}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
