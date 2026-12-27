@@ -1,51 +1,35 @@
-import type { Temporada } from "../config/temporadas";
+import { ArrowDown, Sparkles } from "lucide-react";
+import type { PromoSeason } from "../config/temporadas";
 
 interface SeasonBannerProps {
-  temporada: Temporada;
+  season: PromoSeason | null;
 }
 
-export function SeasonBanner({ temporada }: SeasonBannerProps) {
-  if (temporada.descuento <= 0) return null;
+export function SeasonBanner({ season }: SeasonBannerProps) {
+  if (!season) return null;
 
   return (
-    <section className="px-5 pt-6">
-      <div
-        className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 rounded-2xl border p-5 sm:flex-row sm:px-7"
-        style={{
-          backgroundColor: "var(--card-bg)",
-          borderColor: "var(--border-accent)",
-          boxShadow: "var(--glow)",
-        }}
-      >
-        <div className="text-center sm:text-left">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
-            style={{
-              backgroundColor: "var(--accent)",
-              color: "var(--btn-text)",
-            }}
-          >
-            {temporada.icono} {temporada.nombre} ·{" "}
-            {Math.round(temporada.descuento * 100)}% OFF
-          </span>
-          {temporada.titulo && (
-            <h2 className="mt-2.5 text-xl font-extrabold text-white sm:text-2xl">
-              {temporada.titulo}
-            </h2>
-          )}
-          {temporada.mensaje && (
-            <p className="mt-1 text-sm text-slate-300">{temporada.mensaje}</p>
-          )}
-        </div>
-
-        {temporada.imagen && (
-          <img
-            src={temporada.imagen}
-            alt={temporada.nombre}
-            className="max-h-40 w-auto shrink-0 rounded-xl object-contain"
-          />
-        )}
+    <div className="border-b border-[#e2e8f0] bg-white/85 px-4 py-2 dark:border-slate-800 dark:bg-[#0f172a]/90">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs sm:text-sm">
+        <span
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white"
+          style={{ backgroundColor: season.accentLightHex }}
+        >
+          <Sparkles className="h-3 w-3" />
+          -{season.descuento}% OFF · {season.nombre}
+        </span>
+        <span className="text-[#334155] dark:text-slate-300">
+          Descuento automático en todos los planes por temporada.
+        </span>
+        <a
+          href="#planes"
+          className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline"
+          style={{ color: season.accentLightHex }}
+        >
+          <span>Ver promociones</span>
+          <ArrowDown className="h-3 w-3" />
+        </a>
       </div>
-    </section>
+    </div>
   );
 }

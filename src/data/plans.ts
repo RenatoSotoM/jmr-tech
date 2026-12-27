@@ -1,4 +1,7 @@
+export type PlanId = "landing" | "emprende" | "negocio" | "sistema";
+
 export interface Plan {
+  id: PlanId;
   name: string;
   basePrice: number;
   desde?: boolean;
@@ -6,11 +9,12 @@ export interface Plan {
   description: string;
   highlight: boolean;
   items: string[];
-  cta: string;
+  modalButtonLabel: string;
 }
 
 export const PLANS: Plan[] = [
   {
+    id: "landing",
     name: "Landing Simple",
     basePrice: 80000,
     suffix: "CLP · pago único",
@@ -18,13 +22,14 @@ export const PLANS: Plan[] = [
     highlight: false,
     items: [
       "Diseño adaptable a celular y PC",
-      "Presentación, servicios, galería breve y contacto",
+      "Presentación, servicios y contacto",
       "Botones directos a WhatsApp e Instagram",
-      "Sin carrito, sin base de datos ni dominio propio",
+      "Sin carrito ni dominio propio",
     ],
-    cta: "Cotizar Landing Simple",
+    modalButtonLabel: "Ver condiciones",
   },
   {
+    id: "emprende",
     name: "Plan Emprende (WSP)",
     basePrice: 100000,
     suffix: "CLP · pago único",
@@ -32,13 +37,14 @@ export const PLANS: Plan[] = [
     highlight: false,
     items: [
       "Diseño adaptable a celular y PC",
-      "Catálogo con carrito y pedido directo a WhatsApp",
+      "Catálogo con carrito directo a WhatsApp",
       "Sin comisiones por venta ni mensualidades",
-      "Publicación lista en internet (sin dominio propio)",
+      "Publicación lista en internet",
     ],
-    cta: "Cotizar Plan Emprende",
+    modalButtonLabel: "Ver simulador",
   },
   {
+    id: "negocio",
     name: "Plan Negocio (.cl)",
     basePrice: 120000,
     suffix: "CLP · primer año",
@@ -46,25 +52,26 @@ export const PLANS: Plan[] = [
     highlight: true,
     items: [
       "Todo lo incluido en Plan Emprende",
-      "Configuración de dominio .cl a tu nombre",
+      "Dominio .cl registrado a tu nombre",
       "Renovación anual posterior a tu nombre",
       "Soporte inicial post-publicación",
     ],
-    cta: "Cotizar Plan Negocio",
+    modalButtonLabel: "Ver condiciones",
   },
   {
+    id: "sistema",
     name: "Plan Sistema Completo",
     basePrice: 180000,
     desde: true,
     suffix: "CLP · según alcance",
-    description: "Para negocios que necesitan cuentas, base de datos o gestión interna.",
+    description: "Para negocios con cuentas, base de datos o gestión interna.",
     highlight: false,
     items: [
       "Todo lo anterior + dominio .cl",
       "Inicio de sesión y cuentas de usuario",
-      "Panel para gestionar productos, stock o pedidos",
-      "Integraciones a medida (correos, reportes, etc.)",
+      "Panel para productos, stock o pedidos",
+      "Integraciones a medida",
     ],
-    cta: "Cotizar a medida",
+    modalButtonLabel: "Ver condiciones",
   },
 ];

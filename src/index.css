@@ -1,33 +1,30 @@
 @import "tailwindcss";
 
-:root {
-  --bg-base: #0b132b;
-  --bg-gradient: radial-gradient(circle at top, rgba(0, 229, 255, 0.14), transparent 55%), #0b132b;
-  --card-bg: rgba(15, 23, 42, 0.85);
-  --accent: #00e5ff;
-  --accent-hover: #67e8f9;
-  --border-accent: rgba(0, 229, 255, 0.35);
-  --glow: 0 0 22px rgba(0, 229, 255, 0.2);
-  --btn-text: #0b132b;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-base);
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+html.dark {
+  background-color: #0b1120;
   color: #f8fafc;
 }
 
 body {
-  background-color: var(--bg-base);
-  color: #f8fafc;
   margin: 0;
+  overflow-x: hidden;
+  background-color: inherit;
+  color: inherit;
 }
 
 /* Línea de energía que tacha el precio anterior */
 .precio-borrado {
   position: relative;
   display: inline-block;
-  color: #9ca3af;
+  color: #94a3b8;
 }
 
 .precio-borrado::after {
@@ -36,12 +33,16 @@ body {
   left: -4px;
   right: -4px;
   top: 50%;
-  height: 3px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent);
+  height: 2px;
+  background: #0284c7;
   transform: translateY(-50%) scaleX(0);
   transform-origin: left center;
   animation: rayoPoder 0.6s ease-out forwards;
+}
+
+html.dark .precio-borrado::after {
+  background: #22d3ee;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
 }
 
 @keyframes rayoPoder {
@@ -50,8 +51,27 @@ body {
   }
 }
 
-/* Brillo del precio final con descuento */
 .precio-nuevo {
-  color: var(--accent);
-  text-shadow: 0 0 14px var(--accent);
+  color: #0284c7;
+}
+
+html.dark .precio-nuevo {
+  color: #22d3ee;
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+}
+
+/* Flotación suave + vaivén tipo saludo para el personaje de temporada */
+@keyframes mascotFloatWave {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+
+.animate-mascot-wave {
+  animation: mascotFloatWave 3.6s ease-in-out infinite;
+  transform-origin: bottom center;
 }
