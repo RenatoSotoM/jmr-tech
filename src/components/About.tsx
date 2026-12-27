@@ -11,85 +11,73 @@ export function About({ whatsappUrl }: AboutProps) {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <section
-      id="nosotros"
-      className="border-t border-[#e2e8f0] px-4 py-14 sm:px-5 sm:py-16 dark:border-slate-800/70"
-    >
-      <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 items-center gap-6 rounded-3xl border border-[#e2e8f0] bg-white p-5 shadow-xs sm:p-8 md:grid-cols-12 dark:border-slate-800 dark:bg-[#0f172a]">
-          {/* Foto con fallback limpio */}
-          <div className="flex justify-center md:col-span-4">
-            <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-sky-200 bg-[#f1f5f9] sm:h-52 sm:w-52 dark:border-cyan-500/30 dark:bg-[#0b1120]">
-              {!imgError ? (
-                <img
-                  src="/img/renato.jpg"
-                  alt="Renato Soto - Owner de JMR Tech"
-                  loading="lazy"
-                  decoding="async"
-                  onError={() => setImgError(true)}
-                  className="h-full w-full object-cover object-top"
-                />
-              ) : (
-                <span className="text-4xl font-extrabold tracking-tight text-sky-600 dark:text-cyan-400">
-                  RS
-                </span>
-              )}
-            </div>
-          </div>
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-[#c5d4e6] bg-[#f4f7fb] p-5 sm:p-6 dark:border-[#2a4361] dark:bg-[#17283d]">
+      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#c5d4e6] bg-[#e8eef5] sm:h-24 sm:w-24 dark:border-[#2a4361] dark:bg-[#101c2b]">
+          {!imgError ? (
+            <img
+              src="/img/renato.jpg"
+              alt="Renato Soto - Owner de JMR Tech"
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover object-top"
+            />
+          ) : (
+            <span className="text-2xl font-extrabold tracking-tight text-blue-700 dark:text-sky-400">
+              RS
+            </span>
+          )}
+        </div>
 
-          {/* Bio + Contacto */}
-          <div className="space-y-4 text-center md:col-span-8 md:text-left">
-            <div>
-              <span className="inline-block rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-400">
-                Sobre nosotros
-              </span>
-              <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#0f172a] sm:text-3xl dark:text-white">
-                Renato Soto
-              </h2>
-              <p className="mt-0.5 text-xs font-medium text-sky-600 sm:text-sm dark:text-cyan-400">
-                Ingeniero en Informática (egresado UBO) · Owner de JMR Tech
-              </p>
-            </div>
-
-            <p className="text-sm leading-relaxed text-[#334155] dark:text-slate-300">
-              En <strong className="text-[#0f172a] dark:text-white">JMR Tech</strong>{" "}
-              ayudo a pymes y emprendedores en Chile con soluciones digitales rápidas y sin
-              comisiones por venta. Cuento con experiencia en IBM Consulting (Banco Itaú),
-              asegurando trato directo desde la idea hasta la entrega.
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 md:justify-start">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-sky-700 sm:text-sm dark:bg-cyan-500 dark:text-[#0b1120] dark:hover:bg-cyan-400"
-              >
-                <MessageCircle className="h-4 w-4" />
-                WhatsApp
-              </a>
-
-              <a
-                href={CONTACT.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f1f5f9] px-4 py-2.5 text-xs font-semibold text-[#0f172a] transition hover:bg-slate-200/70 sm:text-sm dark:border-slate-700 dark:bg-[#0b1120] dark:text-white dark:hover:bg-slate-800"
-              >
-                <InstagramIcon className="h-4 w-4" />
-                {CONTACT.instagramHandle}
-              </a>
-
-              <a
-                href={`mailto:${CONTACT.email}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f1f5f9] px-4 py-2.5 text-xs font-semibold text-[#0f172a] transition hover:bg-slate-200/70 sm:text-sm dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                <Mail className="h-4 w-4" />
-                {CONTACT.email}
-              </a>
-            </div>
-          </div>
+        <div className="text-center sm:text-left">
+          <span className="inline-block rounded-full border border-[#c5d4e6] bg-[#e8eef5] px-2.5 py-0.5 text-[11px] font-semibold text-sky-600 dark:border-[#2a4361] dark:bg-[#101c2b] dark:text-sky-400">
+            Quién está detrás
+          </span>
+          <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0f2238] sm:text-2xl dark:text-[#e8eef5]">
+            Renato Soto
+          </h2>
+          <p className="text-xs font-medium text-blue-700 dark:text-sky-400">
+            Ingeniero en Informática (UBO) · Owner de JMR Tech
+          </p>
         </div>
       </div>
-    </section>
+
+      <p className="mt-4 text-xs leading-relaxed text-[#3b5573] sm:text-sm dark:text-[#b8cbe0]">
+        Trabajo directo contigo, sin intermediarios ni letra chica. Tengo experiencia en
+        IBM Consulting viendo sistemas para Banco Itaú, y hoy ayudo a emprendedores y pymes
+        a tener su web rápida, clara y sin comisiones por venta.
+      </p>
+
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-bold text-[#f8fafc] transition hover:bg-sky-600 dark:bg-sky-400 dark:text-[#0f172a] dark:hover:bg-blue-400"
+        >
+          <MessageCircle className="h-3.5 w-3.5" />
+          WhatsApp
+        </a>
+
+        <a
+          href={CONTACT.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#c5d4e6] bg-[#e8eef5] px-3.5 py-2 text-xs font-semibold text-[#0f2238] transition hover:bg-[#dde6f0] dark:border-[#2a4361] dark:bg-[#101c2b] dark:text-[#e8eef5] dark:hover:bg-[#1e334d]"
+        >
+          <InstagramIcon className="h-3.5 w-3.5" />
+          {CONTACT.instagramHandle}
+        </a>
+
+        <a
+          href={`mailto:${CONTACT.email}`}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#c5d4e6] bg-[#e8eef5] px-3.5 py-2 text-xs font-semibold text-[#0f2238] transition hover:bg-[#dde6f0] dark:border-[#2a4361] dark:bg-[#101c2b] dark:text-[#b8cbe0] dark:hover:bg-[#1e334d]"
+        >
+          <Mail className="h-3.5 w-3.5" />
+          {CONTACT.email}
+        </a>
+      </div>
+    </div>
   );
 }

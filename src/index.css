@@ -4,13 +4,13 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #f1f5f9;
-  color: #0f172a;
+  background-color: #e8eef5;
+  color: #0f2238;
 }
 
 html.dark {
-  background-color: #0b1120;
-  color: #f8fafc;
+  background-color: #101c2b;
+  color: #e8eef5;
 }
 
 body {
@@ -18,46 +18,6 @@ body {
   overflow-x: hidden;
   background-color: inherit;
   color: inherit;
-}
-
-/* Línea de energía que tacha el precio anterior */
-.precio-borrado {
-  position: relative;
-  display: inline-block;
-  color: #94a3b8;
-}
-
-.precio-borrado::after {
-  content: "";
-  position: absolute;
-  left: -4px;
-  right: -4px;
-  top: 50%;
-  height: 2px;
-  background: #0284c7;
-  transform: translateY(-50%) scaleX(0);
-  transform-origin: left center;
-  animation: rayoPoder 0.6s ease-out forwards;
-}
-
-html.dark .precio-borrado::after {
-  background: #22d3ee;
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
-}
-
-@keyframes rayoPoder {
-  to {
-    transform: translateY(-50%) scaleX(1);
-  }
-}
-
-.precio-nuevo {
-  color: #0284c7;
-}
-
-html.dark .precio-nuevo {
-  color: #22d3ee;
-  text-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
 }
 
 /* Flotación suave + vaivén tipo saludo para el personaje de temporada */

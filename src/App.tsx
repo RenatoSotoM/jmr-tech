@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { About } from "./components/About";
 import { EmprendeSimulator } from "./components/EmprendeSimulator";
 import { FakeWhatsAppModal } from "./components/FakeWhatsAppModal";
-import { Faq } from "./components/Faq";
+import { FaqDrawer } from "./components/FaqDrawer";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
+import { LocationMap } from "./components/LocationMap";
 import { NoticeAndTerms } from "./components/NoticeAndTerms";
 import { PlanModal } from "./components/PlanModal";
 import { Plans } from "./components/Plans";
@@ -18,14 +19,15 @@ import type { Plan } from "./data/plans";
 type Theme = "dark" | "light";
 
 function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "dark";
-  return localStorage.getItem("jmr-theme") === "light" ? "light" : "dark";
+  if (typeof window === "undefined") return "light";
+  return localStorage.getItem("jmr-theme") === "dark" ? "dark" : "light";
 }
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [fakeWspMessage, setFakeWspMessage] = useState<string | null>(null);
+  const [faqOpen, setFaqOpen] = useState(false);
 
   const [showReceipt, setShowReceipt] = useState(
     window.location.hash === "#comprobante"
@@ -63,12 +65,13 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f1f5f9] text-[#0f172a] transition-colors duration-200 dark:bg-[#0b1120] dark:text-slate-100">
+    <div className="min-h-screen overflow-x-clip bg-[#e8eef5] text-[#0f2238] transition-colors duration-200 dark:bg-[#101c2b] dark:text-[#e8eef5]">
       <Header
         whatsappUrl={whatsappUrl}
         theme={theme}
         onToggleTheme={handleToggleTheme}
         hasPromo={hasPromo}
+        onOpenFaq={() => setFaqOpen(true)}
       />
 
       <SeasonBanner season={activeSeason} />
@@ -82,11 +85,21 @@ export default function App() {
         />
         <EmprendeSimulator onSimulateWhatsapp={setFakeWspMessage} />
         <NoticeAndTerms />
-        <About whatsappUrl={whatsappUrl} />
-        <Faq />
+
+        <section
+          id="nosotros"
+          className="border-t border-[#c5d4e6] px-4 py-12 sm:px-5 sm:py-16 dark:border-[#2a4361]"
+        >
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
+            <About whatsappUrl={whatsappUrl} />
+            <LocationMap />
+          </div>
+        </section>
       </main>
 
-      <Footer hasPromo={hasPromo} />
+      <Footer hasPromo={hasPromo} onOpenFaq={() => setFaqOpen(true)} />
+
+      <FaqDrawer isOpen={faqOpen} onClose={() => setFaqOpen(false)} />
 
       <PlanModal
         plan={selectedPlan}
