@@ -123,6 +123,11 @@ export function formatCLP(amount: number): string {
   return `$${amount.toLocaleString("es-CL")}`;
 }
 
+export function getSeasonDefaultNote(season: PromoSeason | null): string {
+  if (!season || season.descuento <= 0) return "";
+  return `Incluye ${season.descuento}% de descuento (${season.nombre}).`;
+}
+
 /**
  * Compatibilidad para componentes existentes (ReceiptGenerator / ChatWidget).
  */

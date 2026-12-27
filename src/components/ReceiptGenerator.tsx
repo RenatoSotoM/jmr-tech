@@ -15,14 +15,12 @@ import {
 } from 'lucide-react';
 import JSZip from 'jszip';
 import { jsPDF } from 'jspdf';
-import { obtenerTemporadaActiva } from '../config/temporadas';
-
-const PLAN_PRESETS = [
-  { name: 'Landing Simple', price: 80000, desc: 'Página informativa de una sola vista, adaptable a celular y PC, con botones directos a WhatsApp e Instagram.' },
-  { name: 'Plan Emprende (WSP)', price: 100000, desc: 'Catálogo web con carrito y pedido directo a WhatsApp, sin comisiones ni mensualidades.' },
-  { name: 'Plan Negocio (.cl)', price: 120000, desc: 'Todo lo del Plan Emprende más configuración de dominio .cl a tu nombre (primer año) y soporte inicial.' },
-  { name: 'Plan Sistema Completo', price: 180000, desc: 'Desarrollo web a medida con dominio .cl, cuentas de usuario, base de datos o panel de gestión según alcance.' },
-];
+import {
+  getActiveSeason,
+  getDiscountedPrice,
+  getSeasonDefaultNote,
+} from '../config/temporadas';
+import { PLANS } from '../data/plans';
 
 type PaymentStatus = 'Pendiente de pago' | 'Pagado';
 type DocType = 'Cotización' | 'Comprobante de Pago';
@@ -81,16 +79,13 @@ function getNextFolio(records: ReceiptRecord[], currentFolio: string) {
 
 export function ReceiptGenerator() {
   const today = new Date().toISOString().split('T')[0];
-  const temporada = obtenerTemporadaActiva();
-  const descuento = temporada.descuento || 0;
+  const activeSeason = getActiveSeason();
+  const descuento = activeSeason ? activeSeason.descuento : 0;
 
   const applySeasonDiscount = (basePrice: number) =>
-    Math.round(basePrice * (1 - descuento));
+    getDiscountedPrice(basePrice, descuento);
 
-  const getDefaultNote = () =>
-    descuento > 0
-      ? `Incluye ${Math.round(descuento * 100)}% de descuento (${temporada.nombre}).`
-      : '';
+  const getDefaultNote = () => getSeasonDefaultNote(activeSeason);
 
   // Estado del formulario
   const [docType, setDocType] = useState<DocType>('Cotización');
@@ -98,9 +93,9 @@ export function ReceiptGenerator() {
   const [date, setDate] = useState(today);
   const [clientName, setClientName] = useState('');
   const [clientContact, setClientContact] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState(PLAN_PRESETS[1].name);
-  const [description, setDescription] = useState(PLAN_PRESETS[1].desc);
-  const [totalAmount, setTotalAmount] = useState(applySeasonDiscount(PLAN_PRESETS[1].price));
+  const [selectedPlan, setSelectedPlan] = useState(PLANS[1].name);
+  const [description, setDescription] = useState(PLANS[1].receiptDescription);
+  const [totalAmount, setTotalAmount] = useState(applySeasonDiscount(PLANS[1].basePrice));
   const [paidAmount, setPaidAmount] = useState(0);
   const [status, setStatus] = useState<PaymentStatus>('Pendiente de pago');
   const [method, setMethod] = useState<PaymentMethod>('Transferencia');
@@ -170,11 +165,11 @@ export function ReceiptGenerator() {
 
   const handlePlanChange = (planName: string) => {
     setSelectedPlan(planName);
-    const preset = PLAN_PRESETS.find((p) => p.name === planName);
+    const preset = PLANS.find((p) => p.name === planName);
     if (preset) {
-      const finalPrice = applySeasonDiscount(preset.price);
+      const finalPrice = applySeasonDiscount(preset.basePrice);
       setTotalAmount(finalPrice);
-      setDescription(preset.desc);
+      setDescription(preset.receiptDescription);
       setPaidAmount(status === 'Pagado' ? finalPrice : 0);
     }
   };
@@ -482,16 +477,16 @@ export function ReceiptGenerator() {
               </button>
             </div>
 
-            {descuento > 0 && (
+            {activeSeason && descuento > 0 && (
               <div
                 className="rounded-xl border px-3 py-2 text-xs font-medium"
                 style={{
-                  borderColor: 'var(--border-accent)',
-                  backgroundColor: 'var(--card-bg)',
-                  color: 'var(--accent)',
+                  borderColor: activeSeason.accentHex,
+                  backgroundColor: 'rgba(15, 23, 42, 0.7)',
+                  color: activeSeason.accentHex,
                 }}
               >
-                {temporada.icono} Promo activa: {temporada.nombre} ({Math.round(descuento * 100)}% OFF aplicado a los planes)
+                Promo activa: {activeSeason.nombre} ({descuento}% OFF aplicado a los planes)
               </div>
             )}
 
@@ -559,12 +554,12 @@ export function ReceiptGenerator() {
                 onChange={(e) => handlePlanChange(e.target.value)}
                 className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:border-cyan-500 outline-none"
               >
-                {PLAN_PRESETS.map((p) => {
-                  const finalPrice = applySeasonDiscount(p.price);
+                {PLANS.map((p) => {
+                  const finalPrice = applySeasonDiscount(p.basePrice);
                   return (
                     <option key={p.name} value={p.name}>
                       {p.name} ({formatCLP(finalPrice)}
-                      {descuento > 0 ? ` · antes ${formatCLP(p.price)}` : ''})
+                      {descuento > 0 ? ` · antes ${formatCLP(p.basePrice)}` : ''})
                     </option>
                   );
                 })}

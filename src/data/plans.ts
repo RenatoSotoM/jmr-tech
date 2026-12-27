@@ -7,6 +7,7 @@ export interface Plan {
   desde?: boolean;
   suffix: string;
   description: string;
+  receiptDescription: string;
   highlight: boolean;
   items: string[];
   modalButtonLabel: string;
@@ -19,6 +20,8 @@ export const PLANS: Plan[] = [
     basePrice: 80000,
     suffix: "CLP · pago único",
     description: "Página informativa de una sola vista para presentar tu negocio.",
+    receiptDescription:
+      "Página informativa de una sola vista, adaptable a celular y PC, con botones directos a WhatsApp e Instagram.",
     highlight: false,
     items: [
       "Diseño adaptable a celular y PC",
@@ -34,6 +37,8 @@ export const PLANS: Plan[] = [
     basePrice: 100000,
     suffix: "CLP · pago único",
     description: "Ideal para pymes que venden directo por Instagram o WhatsApp.",
+    receiptDescription:
+      "Catálogo web con carrito y pedido directo a WhatsApp, sin comisiones ni mensualidades.",
     highlight: false,
     items: [
       "Diseño adaptable a celular y PC",
@@ -49,6 +54,8 @@ export const PLANS: Plan[] = [
     basePrice: 120000,
     suffix: "CLP · primer año",
     description: "Catálogo con carrito a WhatsApp y dirección propia para tu marca.",
+    receiptDescription:
+      "Todo lo del Plan Emprende más configuración de dominio .cl a tu nombre (primer año) y soporte inicial.",
     highlight: true,
     items: [
       "Todo lo incluido en Plan Emprende",
@@ -65,6 +72,8 @@ export const PLANS: Plan[] = [
     desde: true,
     suffix: "CLP · según alcance",
     description: "Para negocios con cuentas, base de datos o gestión interna.",
+    receiptDescription:
+      "Desarrollo web a medida con dominio .cl, cuentas de usuario, base de datos o panel de gestión según alcance.",
     highlight: false,
     items: [
       "Todo lo anterior + dominio .cl",
