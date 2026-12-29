@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { About } from "./components/About";
+import { CartasPlanSection } from "./components/CartasPlanSection";
 import { EmprendeSimulator } from "./components/EmprendeSimulator";
 import { FakeWhatsAppModal } from "./components/FakeWhatsAppModal";
 import { FaqDrawer } from "./components/FaqDrawer";
@@ -97,6 +98,7 @@ export default function App() {
           theme={theme}
           onSelectPlan={setSelectedPlan}
         />
+        <CartasPlanSection />
         <EmprendeSimulator
           onSimulateWhatsapp={(message) => setFakeWspPreview({ message })}
         />
