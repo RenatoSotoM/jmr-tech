@@ -17,6 +17,8 @@ import { getActiveSeason } from "./config/temporadas";
 import { buildWhatsappUrl } from "./data/contact";
 import type { Plan } from "./data/plans";
 
+import { TarjetaQR } from "./components/TarjetaQR";
+
 type Theme = "dark" | "light";
 
 function getInitialTheme(): Theme {
@@ -57,6 +59,14 @@ export default function App() {
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
+
+  const path = window.location.pathname;
+  if (path === "/mama") {
+    return <TarjetaQR tipo="madre" />;
+  }
+  if (path === "/papa") {
+    return <TarjetaQR tipo="padre" />;
+  }
 
   if (showReceipt) {
     return <ReceiptGenerator />;
