@@ -77,8 +77,9 @@ function getNextFolio(records: ReceiptRecord[], currentFolio: string) {
   return `JMR-${year}-${String(maxNum + 1).padStart(3, '0')}`;
 }
 
+const getTodayIso = () => new Date().toISOString().split('T')[0];
+
 export function ReceiptGenerator() {
-  const today = new Date().toISOString().split('T')[0];
   const activeSeason = getActiveSeason();
   const descuento = activeSeason ? activeSeason.descuento : 0;
 
@@ -90,7 +91,7 @@ export function ReceiptGenerator() {
   // Estado del formulario
   const [docType, setDocType] = useState<DocType>('Cotización');
   const [folio, setFolio] = useState('JMR-2026-001');
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(getTodayIso);
   const [clientName, setClientName] = useState('');
   const [clientContact, setClientContact] = useState('');
   const [selectedPlan, setSelectedPlan] = useState(PLANS[1].name);
@@ -106,7 +107,9 @@ export function ReceiptGenerator() {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [records, setRecords] = useState<ReceiptRecord[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(() =>
+    Boolean(sessionStorage.getItem('jmr_admin_pw'))
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [isZipping, setIsZipping] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -146,10 +149,38 @@ export function ReceiptGenerator() {
   };
 
   useEffect(() => {
-    if (adminPassword) {
-      fetchRecords(adminPassword);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const initialPw = sessionStorage.getItem('jmr_admin_pw') || '';
+    if (!initialPw) return;
+
+    let active = true;
+    const loadInitial = async () => {
+      try {
+        const res = await fetch('/api/receipts', {
+          headers: { 'x-admin-password': initialPw },
+        });
+        if (!active) return;
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          setIsUnlocked(false);
+          showToast('err', err.error || 'No se pudo conectar con el historial.');
+          return;
+        }
+        const data: ReceiptRecord[] = await res.json();
+        if (!active) return;
+        setRecords(data);
+        setIsUnlocked(true);
+        showToast('ok', `Historial sincronizado (${data.length} registros).`);
+      } catch {
+        if (active) showToast('err', 'Error de red al conectar con /api/receipts.');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    loadInitial();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleDocTypeChange = (next: DocType) => {
@@ -184,7 +215,7 @@ export function ReceiptGenerator() {
     setClientName('');
     setClientContact('');
     setNotes(getDefaultNote());
-    setDate(today);
+    setDate(getTodayIso());
     setDocType('Cotización');
     setStatus('Pendiente de pago');
     setPaidAmount(0);
@@ -422,7 +453,7 @@ export function ReceiptGenerator() {
       const url = URL.createObjectURL(content);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `JMR_Tech_Comprobantes_${today}.zip`;
+      a.download = `JMR_Tech_Comprobantes_${getTodayIso()}.zip`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('ok', `ZIP descargado con ${records.length} PDFs.`);

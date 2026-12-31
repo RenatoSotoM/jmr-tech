@@ -1,20 +1,107 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-CL" data-theme="claro">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/Logo.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JMR Tech</title>
+    <link rel="icon" type="image/jpeg" href="/Logo.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>JMR Tech | Sitios Web y Generador de Cotizaciones en Chile</title>
+    <meta
+      name="description"
+      content="Desarrollo de sitios web para negocios desde $39.990 y Generador de Cotizaciones (5 plantillas A4 en PDF, Excel y Word) para PyMEs en Chile. Cotiza directo por WhatsApp."
+    />
+    <meta
+      name="keywords"
+      content="JMR Tech, desarrollo web Chile, páginas web pymes, generador de cotizaciones PDF Excel Word, catálogo WhatsApp, diseño web negocios"
+    />
+    <meta name="author" content="JMR Tech" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="canonical" href="https://jmr-tech.vercel.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content="JMR Tech" />
+    <meta
+      property="og:title"
+      content="JMR Tech | Sitios Web y Generador de Cotizaciones en Chile"
+    />
+    <meta
+      property="og:description"
+      content="Desarrollo de sitios web para negocios desde $39.990 y Generador de Cotizaciones (5 plantillas A4 en PDF, Excel y Word) para PyMEs en Chile."
+    />
+    <meta property="og:url" content="https://jmr-tech.vercel.app/" />
+    <meta property="og:image" content="https://jmr-tech.vercel.app/Logo.jpg" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="JMR Tech | Sitios Web y Generador de Cotizaciones en Chile"
+    />
+    <meta
+      name="twitter:description"
+      content="Sitios web rápidos para negocios y Generador de Cotizaciones (PDF, Excel y Word) para PyMEs en Chile."
+    />
+    <meta name="twitter:image" content="https://jmr-tech.vercel.app/Logo.jpg" />
+
+    <!-- Datos estructurados JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "JMR Tech",
+        "alternateName": "@jmrtech.cl",
+        "url": "https://jmr-tech.vercel.app/",
+        "logo": "https://jmr-tech.vercel.app/Logo.jpg",
+        "description": "Desarrollo de sitios web para negocios y Generador de Cotizaciones (5 plantillas A4 en PDF, Excel y Word) para PyMEs en Chile.",
+        "areaServed": {
+          "@type": "Country",
+          "name": "Chile"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Talagante",
+          "addressRegion": "Región Metropolitana",
+          "addressCountry": "CL"
+        },
+        "priceRange": "$29.990 - $89.990 CLP",
+        "makesOffer": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Desarrollo de Sitios Web"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Herramientas Pyme: Generador de Cotizaciones (PDF, Excel y Word)"
+            }
+          }
+        ],
+        "sameAs": ["https://instagram.com/jmrtech.cl"]
+      }
+    </script>
+
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem("jmr-theme");
-          var root = document.documentElement;
-          if (saved === "dark") {
-            root.classList.add("dark");
-          } else {
-            root.classList.remove("dark");
-          }
+          var saved = localStorage.getItem("jmr-theme-mode");
+          var theme =
+            saved === "azulado" || saved === "hogar" || saved === "claro"
+              ? saved
+              : "claro";
+          document.documentElement.setAttribute("data-theme", theme);
         } catch (e) {}
       })();
     </script>

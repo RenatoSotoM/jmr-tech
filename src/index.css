@@ -1,53 +1,87 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+:root,
+html[data-theme="claro"] {
+  --bg-base: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f4f5;
+  --border-subtle: #e7e5e4;
+  --accent: #1e3a8a;
+  --accent-hover: #172554;
+  --accent-contrast: #ffffff;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  color-scheme: light;
+}
+
+html[data-theme="azulado"] {
+  --bg-base: #0b1120;
+  --bg-surface: #111827;
+  --bg-elevated: #1e293b;
+  --border-subtle: #1f2937;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-contrast: #0b1120;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  color-scheme: dark;
+}
+
+html[data-theme="hogar"] {
+  --bg-base: #f6f1ea;
+  --bg-surface: #fbf8f3;
+  --bg-elevated: #efe7dc;
+  --border-subtle: #e6dccf;
+  --accent: #7c5c43;
+  --accent-hover: #634833;
+  --accent-contrast: #ffffff;
+  --text-primary: #292524;
+  --text-secondary: #57534e;
+  color-scheme: light;
+}
 
 html {
   scroll-behavior: smooth;
-  background-color: #e8eef5;
-  color: #0f2238;
-}
-
-html.dark {
-  background-color: #101c2b;
-  color: #e8eef5;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
 }
 
 body {
   margin: 0;
   overflow-x: hidden;
-  background-color: inherit;
-  color: inherit;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Flotación suave + vaivén tipo saludo para el personaje de temporada */
-@keyframes mascotFloatWave {
-  0%,
+@keyframes badgePop {
+  0% {
+    transform: scale(0.75);
+  }
+  55% {
+    transform: scale(1.25);
+  }
   100% {
-    transform: translateY(0px) rotate(-3deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(3deg);
+    transform: scale(1);
   }
 }
 
-.animate-mascot-wave {
-  animation: mascotFloatWave 3.6s ease-in-out infinite;
-  transform-origin: bottom center;
+.animate-badge-pop {
+  animation: badgePop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes gentleHeartFloat {
-  0%,
+@keyframes preloaderLogoIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
   100% {
-    transform: translateY(0px) scale(1);
-    opacity: 0.65;
-  }
-  50% {
-    transform: translateY(-6px) scale(1.08);
     opacity: 1;
+    transform: scale(1);
   }
 }
 
-.animate-heart-float {
-  animation: gentleHeartFloat 3.2s ease-in-out infinite;
+.animate-preloader-logo {
+  animation: preloaderLogoIn 0.4s ease-out forwards;
 }

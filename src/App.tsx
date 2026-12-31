@@ -1,141 +1,271 @@
-import { useEffect, useState } from "react";
-import { About } from "./components/About";
-import { CartasPlanSection } from "./components/CartasPlanSection";
-import { EmprendeSimulator } from "./components/EmprendeSimulator";
-import { FakeWhatsAppModal } from "./components/FakeWhatsAppModal";
-import { FaqDrawer } from "./components/FaqDrawer";
-import { Footer } from "./components/Footer";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { AreaTransitionLoader } from "./components/AreaTransitionLoader";
+import { CartDrawer } from "./components/CartDrawer";
 import { Header } from "./components/Header";
-import { Hero } from "./components/Hero";
-import { LocationMap } from "./components/LocationMap";
-import { NoticeAndTerms } from "./components/NoticeAndTerms";
-import { PlanModal } from "./components/PlanModal";
-import { Plans } from "./components/Plans";
-import { ReceiptGenerator } from "./components/ReceiptGenerator";
-import { Reviews } from "./components/Reviews";
-import { SeasonBanner } from "./components/SeasonBanner";
-import { getActiveSeason } from "./config/temporadas";
-import { buildWhatsappUrl } from "./data/contact";
-import type { Plan } from "./data/plans";
+import { HomeView } from "./components/HomeView";
+import { PagePreloader } from "./components/PagePreloader";
+import { ScrollProgressBar } from "./components/ScrollProgressBar";
+import { HOME_NAV_SECTIONS, type AreaId } from "./data/catalog";
+import { useCart } from "./hooks/useCart";
+import { useTheme } from "./hooks/useTheme";
 
-import { TarjetaQR } from "./components/TarjetaQR";
+const ReceiptGenerator = lazy(() =>
+  import("./components/ReceiptGenerator").then((m) => ({
+    default: m.ReceiptGenerator,
+  }))
+);
+const TarjetaQR = lazy(() =>
+  import("./components/TarjetaQR").then((m) => ({
+    default: m.TarjetaQR,
+  }))
+);
+const ToolsAreaView = lazy(() =>
+  import("./components/ToolsAreaView").then((m) => ({
+    default: m.ToolsAreaView,
+  }))
+);
+const WebAreaView = lazy(() =>
+  import("./components/WebAreaView").then((m) => ({
+    default: m.WebAreaView,
+  }))
+);
 
-type Theme = "dark" | "light";
-
-function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  return localStorage.getItem("jmr-theme") === "dark" ? "dark" : "light";
+function RouteFallback() {
+  return (
+    <div
+      className="flex min-h-[45vh] items-center justify-center px-4 py-16 text-sm font-medium"
+      style={{
+        backgroundColor: "var(--bg-base)",
+        color: "var(--text-secondary)",
+      }}
+    >
+      Cargando vista...
+    </div>
+  );
 }
 
-export default function App() {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
-  const [fakeWspPreview, setFakeWspPreview] = useState<{
-    message: string;
-    replyMessage?: string;
-  } | null>(null);
-  const [faqOpen, setFaqOpen] = useState(false);
+const CURRENT_YEAR = new Date().getFullYear();
 
+const AREA_LABELS: Record<AreaId, string> = {
+  inicio: "Volviendo al inicio...",
+  web: "Cargando Sitios Web...",
+  herramientas: "Cargando Herramientas Pyme...",
+};
+
+export default function App() {
+  const { theme, setTheme } = useTheme();
+  const cart = useCart();
+
+  const [activeArea, setActiveArea] = useState<AreaId>("inicio");
+  const [transitionLabel, setTransitionLabel] = useState<string | null>(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [showReceipt, setShowReceipt] = useState(
     window.location.hash === "#comprobante"
   );
 
-  const activeSeason = getActiveSeason();
-  const hasPromo = activeSeason !== null;
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    localStorage.setItem("jmr-theme", theme);
-  }, [theme]);
+  const transitionTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const handleHashChange = () => {
       setShowReceipt(window.location.hash === "#comprobante");
     };
     window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+      if (transitionTimerRef.current) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
   }, []);
 
-  const path = window.location.pathname;
-  if (path === "/mama") {
-    return <TarjetaQR tipo="madre" />;
-  }
-  if (path === "/papa") {
-    return <TarjetaQR tipo="padre" />;
-  }
+  const handleSelectArea = (area: AreaId) => {
+    if (area === activeArea) return;
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+    }
 
-  if (showReceipt) {
-    return <ReceiptGenerator />;
-  }
-
-  const whatsappUrl = buildWhatsappUrl();
-
-  const handleToggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    setTransitionLabel(AREA_LABELS[area]);
+    transitionTimerRef.current = window.setTimeout(() => {
+      setActiveArea(area);
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      setTransitionLabel(null);
+    }, 360);
   };
 
+  const handleScrollToSection = (sectionId: string) => {
+    if (activeArea !== "inicio") {
+      if (transitionTimerRef.current) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+      setTransitionLabel(AREA_LABELS.inicio);
+      transitionTimerRef.current = window.setTimeout(() => {
+        setActiveArea("inicio");
+        setTransitionLabel(null);
+        window.setTimeout(() => {
+          document
+            .getElementById(sectionId)
+            ?.scrollIntoView({ behavior: "smooth" });
+        }, 60);
+      }, 360);
+      return;
+    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // Rutas especiales existentes
+  const path = window.location.pathname;
+  if (path === "/mama") {
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <TarjetaQR tipo="madre" />
+      </Suspense>
+    );
+  }
+  if (path === "/papa") {
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <TarjetaQR tipo="padre" />
+      </Suspense>
+    );
+  }
+  if (showReceipt) {
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <ReceiptGenerator />
+      </Suspense>
+    );
+  }
+
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#e8eef5] text-[#0f2238] transition-colors duration-200 dark:bg-[#101c2b] dark:text-[#e8eef5]">
+    <div
+      className="flex min-h-screen flex-col overflow-x-clip"
+      style={{
+        backgroundColor: "var(--bg-base)",
+        color: "var(--text-primary)",
+      }}
+    >
+      <PagePreloader />
+      <ScrollProgressBar />
+
       <Header
-        whatsappUrl={whatsappUrl}
+        activeArea={activeArea}
+        onGoHome={() => handleSelectArea("inicio")}
+        onScrollToSection={handleScrollToSection}
         theme={theme}
-        onToggleTheme={handleToggleTheme}
-        hasPromo={hasPromo}
-        onOpenFaq={() => setFaqOpen(true)}
+        onChangeTheme={setTheme}
+        cartCount={cart.totalQty}
+        onOpenCart={() => setIsCartOpen(true)}
       />
 
-      <SeasonBanner season={activeSeason} />
-
-      <main className="overflow-x-clip">
-        <Hero />
-        <Plans
-          season={activeSeason}
-          theme={theme}
-          onSelectPlan={setSelectedPlan}
-        />
-        <CartasPlanSection />
-        <EmprendeSimulator
-          onSimulateWhatsapp={(message) => setFakeWspPreview({ message })}
-        />
-        <Reviews />
-        <NoticeAndTerms />
-
-        <section
-          id="nosotros"
-          className="border-t border-[#c5d4e6] px-4 py-12 sm:px-5 sm:py-16 dark:border-[#2a4361]"
-        >
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
-            <About whatsappUrl={whatsappUrl} />
-            <LocationMap />
-          </div>
-        </section>
+      <main className="flex-1 overflow-x-clip">
+        {activeArea === "inicio" && (
+          <HomeView onSelectArea={(area) => handleSelectArea(area)} />
+        )}
+        {activeArea !== "inicio" && (
+          <Suspense fallback={<RouteFallback />}>
+            {activeArea === "web" && (
+              <WebAreaView onAddToCart={(id) => cart.addItem(id, 1)} />
+            )}
+            {activeArea === "herramientas" && (
+              <ToolsAreaView onAddToCart={(id) => cart.addItem(id, 1)} />
+            )}
+          </Suspense>
+        )}
       </main>
 
-      <Footer hasPromo={hasPromo} onOpenFaq={() => setFaqOpen(true)} />
-
-      <FaqDrawer isOpen={faqOpen} onClose={() => setFaqOpen(false)} />
-
-      <PlanModal
-        plan={selectedPlan}
-        season={activeSeason}
-        theme={theme}
-        onClose={() => setSelectedPlan(null)}
-        onPreviewFakeWsp={(message, replyMessage) => {
-          setSelectedPlan(null);
-          setFakeWspPreview({ message, replyMessage });
+      <footer
+        className="border-t px-4 py-10 text-xs sm:px-6"
+        style={{
+          backgroundColor: "var(--bg-surface)",
+          borderColor: "var(--border-subtle)",
+          color: "var(--text-secondary)",
         }}
+      >
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 sm:grid-cols-3">
+          <div className="space-y-2">
+            <p
+              className="text-sm font-bold"
+              style={{ color: "var(--text-primary)" }}
+            >
+              JMR Tech · @jmrtech.cl
+            </p>
+            <p className="max-w-xs leading-relaxed">
+              Sitios web rápidos para negocios y generador de cotizaciones para
+              PyMEs en Chile.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <p
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: "var(--text-primary)" }}
+            >
+              Soluciones
+            </p>
+            <div className="flex flex-col items-start gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleSelectArea("web")}
+                className="cursor-pointer transition hover:opacity-75"
+              >
+                Sitios Web
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectArea("herramientas")}
+                className="cursor-pointer transition hover:opacity-75"
+              >
+                Generador de Cotizaciones
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: "var(--text-primary)" }}
+            >
+              Navegación
+            </p>
+            <nav className="flex flex-col items-start gap-1.5">
+              {HOME_NAV_SECTIONS.map((sec) => (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => handleScrollToSection(sec.id)}
+                  className="cursor-pointer transition hover:opacity-75"
+                >
+                  {sec.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+        </div>
+
+        <div
+          className="mx-auto mt-8 flex max-w-6xl flex-col items-center justify-between gap-2 border-t pt-5 text-[11px] sm:flex-row"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
+          <span>© {CURRENT_YEAR} JMR Tech · Todos los derechos reservados</span>
+          <span>Atención directa online para todo Chile</span>
+        </div>
+      </footer>
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cart.items}
+        totalAmount={cart.totalAmount}
+        totalSavings={cart.totalSavings}
+        onUpdateQty={cart.updateQty}
+        onRemoveItem={cart.removeItem}
+        onClearCart={cart.clearCart}
+        buildOrderMessage={cart.buildOrderMessage}
       />
 
-      <FakeWhatsAppModal
-        isOpen={fakeWspPreview !== null}
-        onClose={() => setFakeWspPreview(null)}
-        orderMessage={fakeWspPreview?.message ?? ""}
-        replyMessage={fakeWspPreview?.replyMessage}
+      <AreaTransitionLoader
+        visible={transitionLabel !== null}
+        label={transitionLabel ?? undefined}
       />
     </div>
   );

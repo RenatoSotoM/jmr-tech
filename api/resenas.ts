@@ -4,6 +4,8 @@ interface Review {
   id: string;
   nombre: string;
   negocio: string;
+  servicio?: string;
+  logoUrl?: string;
   estrellas: number;
   comentario: string;
   createdAt: string;
@@ -68,6 +70,10 @@ export default async function handler(req: any, res: any) {
       const body = req.body || {};
       const nombre = typeof body.nombre === "string" ? body.nombre.trim() : "";
       const negocio = typeof body.negocio === "string" ? body.negocio.trim() : "";
+      const servicio =
+        typeof body.servicio === "string" ? body.servicio.trim() : "";
+      const logoUrl =
+        typeof body.logoUrl === "string" ? body.logoUrl.trim() : "";
       const comentario =
         typeof body.comentario === "string" ? body.comentario.trim() : "";
       const estrellas = Number(body.estrellas);
@@ -82,6 +88,32 @@ export default async function handler(req: any, res: any) {
         return res
           .status(400)
           .json({ error: "El nombre del negocio no puede superar 60 caracteres." });
+      }
+
+      if (servicio.length > 40) {
+        return res
+          .status(400)
+          .json({ error: "El servicio no puede superar 40 caracteres." });
+      }
+
+      if (logoUrl.length > 0) {
+        const isSafeUrl =
+          logoUrl.startsWith("https://") ||
+          logoUrl.startsWith("http://") ||
+          logoUrl.startsWith("/") ||
+          /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(logoUrl);
+
+        if (!isSafeUrl) {
+          return res.status(400).json({
+            error: "El formato del logo no es válido.",
+          });
+        }
+
+        if (logoUrl.length > 45000) {
+          return res.status(400).json({
+            error: "El logo es demasiado pesado. Usa una imagen más liviana.",
+          });
+        }
       }
 
       if (!Number.isInteger(estrellas) || estrellas < 1 || estrellas > 5) {
@@ -100,6 +132,8 @@ export default async function handler(req: any, res: any) {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         nombre,
         negocio,
+        ...(servicio ? { servicio } : {}),
+        ...(logoUrl ? { logoUrl } : {}),
         estrellas,
         comentario,
         createdAt: new Date().toISOString(),
