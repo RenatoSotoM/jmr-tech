@@ -37,7 +37,7 @@ const AREA_META: Record<
   },
   llaveros: {
     tag: "A pedido",
-    priceLabel: "$2.990 c/u · 3x $7.990",
+    priceLabel: "$2.490 c/u · 3x $6.990",
     ctaLabel: "Ver Llavero NFC",
   },
 };

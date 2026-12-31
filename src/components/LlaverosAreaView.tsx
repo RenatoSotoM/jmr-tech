@@ -267,7 +267,7 @@ export function LlaverosAreaView({ onAddToCart }: LlaverosAreaViewProps) {
                       color: "var(--accent)",
                     }}
                   >
-                    3 o más por $7.990
+                    3 o más por $6.990
                   </span>
                 </div>
                 <p
@@ -375,8 +375,12 @@ export function LlaverosAreaView({ onAddToCart }: LlaverosAreaViewProps) {
                           className="text-center text-[11px]"
                           style={{ color: "var(--text-secondary)" }}
                         >
-                          Lleva 3 por {formatCLP(7990)} y ahorra{" "}
-                          {formatCLP(2990 * 3 - 7990)}
+                          Lleva 3 por {formatCLP(product.bulkTotalForMinQty ?? 6990)}{" "}
+                          y ahorra{" "}
+                          {formatCLP(
+                            product.unitPrice * (product.bulkMinQty ?? 3) -
+                              (product.bulkTotalForMinQty ?? 6990)
+                          )}
                         </p>
                       )}
                     </div>
@@ -394,10 +398,14 @@ export function LlaverosAreaView({ onAddToCart }: LlaverosAreaViewProps) {
                 >
                   <ShoppingCart className="h-4 w-4" />
                   {added
-                    ? qty >= 3
+                    ? qty >= (product.bulkMinQty ?? 3)
                       ? `¡Agregado · Ahorraste ${formatCLP(
                           product.unitPrice * qty -
-                            Math.round((7990 / 3) * qty)
+                            Math.round(
+                              ((product.bulkTotalForMinQty ?? 6990) /
+                                (product.bulkMinQty ?? 3)) *
+                                qty
+                            )
                         )}!`
                       : "¡Agregado!"
                     : "Agregar al carrito"}

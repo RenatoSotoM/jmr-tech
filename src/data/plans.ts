@@ -106,8 +106,8 @@ export const PLANS: Plan[] = [
   {
     id: "llavero",
     name: "Llavero NFC Personalizado",
-    basePrice: 2990,
-    suffix: "CLP · $2.990 c/u (3x $7.990)",
+    basePrice: 2490,
+    suffix: "CLP · $2.490 c/u (3x $6.990)",
     description:
       "Llavero con chip NFC integrado hecho a pedido. Diseño exterior y contenido digital a elección del cliente.",
     receiptDescription:

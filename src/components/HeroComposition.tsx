@@ -196,7 +196,7 @@ export function HeroComposition({ onSelectArea }: HeroCompositionProps) {
           className="mt-0.5 text-[9px] font-medium"
           style={{ color: "var(--text-secondary)" }}
         >
-          $2.990 · 3x $7.990
+          $2.490 · 3x $6.990
         </span>
       </button>
     </div>

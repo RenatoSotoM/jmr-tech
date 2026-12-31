@@ -54,7 +54,7 @@ export const AREA_CARDS: AreaCard[] = [
     id: "llaveros",
     title: "Llaveros NFC",
     slogan:
-      "El NFC funciona con lo que tú quieras y se hace a pedido. Desde $2.990 c/u o 3 por $7.990.",
+      "El NFC funciona con lo que tú quieras y se hace a pedido. Desde $2.490 c/u o 3 por $6.990.",
     image: "/areas/llaveros.png",
     imageAlt: "Llavero NFC personalizado hecho a pedido",
   },
@@ -122,11 +122,11 @@ export const LLAVERO_PRODUCTS: CatalogItem[] = [
     name: "Llavero NFC Personalizado",
     description:
       "El NFC funciona con lo que tú quieras y se hace a pedido. Tanto el diseño exterior como el contenido que abre al acercarlo al celular (carta digital, dedicatoria, fotos, enlaces o música) quedan 100% a tu elección.",
-    unitPrice: 2990,
-    bulkPrice: 2663,
+    unitPrice: 2490,
+    bulkPrice: 2330,
     bulkMinQty: 3,
-    bulkTotalForMinQty: 7990,
-    badge: "A pedido · 3x $7.990",
+    bulkTotalForMinQty: 6990,
+    badge: "A pedido · 3x $6.990",
   },
 ];
 
