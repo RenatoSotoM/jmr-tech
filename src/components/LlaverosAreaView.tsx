@@ -9,9 +9,11 @@ import {
   Plus,
   ShoppingCart,
   Smartphone,
+  Sparkles,
   Wifi,
   X,
 } from "lucide-react";
+import { getActiveSeason, getDiscountedPrice } from "../config/temporadas";
 import {
   buildWhatsappLink,
   formatCLP,
@@ -92,6 +94,26 @@ export function LlaverosAreaView({ onAddToCart }: LlaverosAreaViewProps) {
 
   const product = LLAVERO_PRODUCTS[0];
   if (!product) return null;
+
+  const activeSeason = getActiveSeason();
+  const discountPercent = activeSeason ? activeSeason.descuento : 0;
+  const seasonUnitPrice = getDiscountedPrice(product.unitPrice, discountPercent);
+
+  const regularTotal = product.unitPrice * qty;
+  const seasonTotal = seasonUnitPrice * qty;
+  const hasBulkRule =
+    typeof product.bulkMinQty === "number" &&
+    typeof product.bulkTotalForMinQty === "number" &&
+    qty >= product.bulkMinQty;
+  const bulkTotal = hasBulkRule
+    ? Math.round((product.bulkTotalForMinQty! / product.bulkMinQty!) * qty)
+    : regularTotal;
+
+  // Se aplica el mejor descuento vigente (sin doble descuento)
+  const useSeason = discountPercent > 0 && seasonTotal <= bulkTotal;
+  const useBulk = !useSeason && hasBulkRule && bulkTotal < regularTotal;
+  const finalTotal = useSeason ? seasonTotal : useBulk ? bulkTotal : regularTotal;
+  const savings = Math.max(regularTotal - finalTotal, 0);
 
   const handleAdd = () => {
     onAddToCart(product.id, qty);
@@ -254,21 +276,42 @@ export function LlaverosAreaView({ onAddToCart }: LlaverosAreaViewProps) {
                   Valor · A pedido
                 </p>
                 <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+                  {discountPercent > 0 && (
+                    <span
+                      className="text-lg line-through opacity-60"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
+                      {formatCLP(product.unitPrice)}
+                    </span>
+                  )}
                   <p
                     className="text-3xl font-extrabold tracking-tight sm:text-4xl"
                     style={{ color: "var(--text-primary)" }}
                   >
-                    {formatCLP(product.unitPrice)}
+                    {formatCLP(seasonUnitPrice)}
                   </p>
-                  <span
-                    className="rounded-full px-2.5 py-0.5 text-xs font-bold"
-                    style={{
-                      backgroundColor: "var(--bg-elevated)",
-                      color: "var(--accent)",
-                    }}
-                  >
-                    3 o más por $6.990
-                  </span>
+                  {activeSeason ? (
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold"
+                      style={{
+                        backgroundColor: "var(--bg-elevated)",
+                        color: "var(--accent)",
+                      }}
+                    >
+                      <Sparkles className="h-3 w-3" />-{discountPercent}%{" "}
+                      {activeSeason.nombre}
+                    </span>
+                  ) : (
+                    <span
+                      className="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                      style={{
+                        backgroundColor: "var(--bg-elevated)",
+                        color: "var(--accent)",
+                      }}
+                    >
+                      3 o más por $6.990
+                    </span>
+                  )}
                 </div>
                 <p
                   className="mt-1 text-xs"
@@ -321,71 +364,58 @@ export function LlaverosAreaView({ onAddToCart }: LlaverosAreaViewProps) {
                   </div>
                 </div>
 
-                {(() => {
-                  const hasPromo =
-                    typeof product.bulkMinQty === "number" &&
-                    typeof product.bulkTotalForMinQty === "number" &&
-                    qty >= product.bulkMinQty;
-                  const regularTotal = product.unitPrice * qty;
-                  const finalTotal = hasPromo
-                    ? Math.round(
-                        (product.bulkTotalForMinQty! / product.bulkMinQty!) *
-                          qty
-                      )
-                    : regularTotal;
-                  const savings = Math.max(regularTotal - finalTotal, 0);
-
-                  return (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span style={{ color: "var(--text-secondary)" }}>
-                          Total ({qty} {qty === 1 ? "unidad" : "unidades"})
-                        </span>
-                        <div className="flex items-center gap-2">
-                          {hasPromo && (
-                            <span
-                              className="line-through opacity-60"
-                              style={{ color: "var(--text-secondary)" }}
-                            >
-                              {formatCLP(regularTotal)}
-                            </span>
-                          )}
-                          <span
-                            className="text-sm font-extrabold"
-                            style={{ color: "var(--text-primary)" }}
-                          >
-                            {formatCLP(finalTotal)}
-                          </span>
-                        </div>
-                      </div>
-
-                      {savings > 0 ? (
-                        <div
-                          className="rounded-xl border px-3 py-2 text-center text-xs font-bold transition-all duration-300"
-                          style={{
-                            backgroundColor: "var(--bg-elevated)",
-                            borderColor: "var(--accent)",
-                            color: "var(--accent)",
-                          }}
-                        >
-                          ¡Ahorraste {formatCLP(savings)} llevando {qty}!
-                        </div>
-                      ) : (
-                        <p
-                          className="text-center text-[11px]"
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span style={{ color: "var(--text-secondary)" }}>
+                      Total ({qty} {qty === 1 ? "unidad" : "unidades"})
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {savings > 0 && (
+                        <span
+                          className="line-through opacity-60"
                           style={{ color: "var(--text-secondary)" }}
                         >
-                          Lleva 3 por {formatCLP(product.bulkTotalForMinQty ?? 6990)}{" "}
-                          y ahorra{" "}
-                          {formatCLP(
-                            product.unitPrice * (product.bulkMinQty ?? 3) -
-                              (product.bulkTotalForMinQty ?? 6990)
-                          )}
-                        </p>
+                          {formatCLP(regularTotal)}
+                        </span>
                       )}
+                      <span
+                        className="text-sm font-extrabold"
+                        style={{ color: "var(--text-primary)" }}
+                      >
+                        {formatCLP(finalTotal)}
+                      </span>
                     </div>
-                  );
-                })()}
+                  </div>
+
+                  {savings > 0 ? (
+                    <div
+                      className="rounded-xl border px-3 py-2 text-center text-xs font-bold transition-all duration-300"
+                      style={{
+                        backgroundColor: "var(--bg-elevated)",
+                        borderColor: "var(--accent)",
+                        color: "var(--accent)",
+                      }}
+                    >
+                      ¡Ahorraste {formatCLP(savings)}{" "}
+                      {useSeason && activeSeason
+                        ? `(${activeSeason.nombre} -${discountPercent}%)`
+                        : `llevando ${qty}`}
+                      !
+                    </div>
+                  ) : (
+                    <p
+                      className="text-center text-[11px]"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
+                      Lleva 3 por {formatCLP(product.bulkTotalForMinQty ?? 6990)}{" "}
+                      y ahorra{" "}
+                      {formatCLP(
+                        product.unitPrice * (product.bulkMinQty ?? 3) -
+                          (product.bulkTotalForMinQty ?? 6990)
+                      )}
+                    </p>
+                  )}
+                </div>
 
                 <button
                   type="button"
@@ -398,15 +428,8 @@ export function LlaverosAreaView({ onAddToCart }: LlaverosAreaViewProps) {
                 >
                   <ShoppingCart className="h-4 w-4" />
                   {added
-                    ? qty >= (product.bulkMinQty ?? 3)
-                      ? `¡Agregado · Ahorraste ${formatCLP(
-                          product.unitPrice * qty -
-                            Math.round(
-                              ((product.bulkTotalForMinQty ?? 6990) /
-                                (product.bulkMinQty ?? 3)) *
-                                qty
-                            )
-                        )}!`
+                    ? savings > 0
+                      ? `¡Agregado · Ahorraste ${formatCLP(savings)}!`
                       : "¡Agregado!"
                     : "Agregar al carrito"}
                 </button>
@@ -417,7 +440,11 @@ export function LlaverosAreaView({ onAddToCart }: LlaverosAreaViewProps) {
                       qty === 1
                         ? "Llavero NFC Personalizado"
                         : "Llaveros NFC Personalizados"
-                    } (${formatCLP(product.unitPrice * qty)}).`
+                    } (${formatCLP(finalTotal)}${
+                      useSeason && activeSeason
+                        ? ` · ${activeSeason.nombre} -${discountPercent}%`
+                        : ""
+                    }).`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { ArrowDown, ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowDown, ArrowRight, MessageCircle, Sparkles } from "lucide-react";
+import {
+  getActiveSeason,
+  getDiscountedPrice,
+} from "../config/temporadas";
 import {
   AREA_CARDS,
   buildWhatsappLink,
+  formatCLP,
   type AreaCard,
   type AreaId,
 } from "../data/catalog";
@@ -23,27 +28,39 @@ const FALLBACK_GRADIENTS: Record<AreaCard["id"], string> = {
 
 const AREA_META: Record<
   AreaCard["id"],
-  { tag: string; priceLabel: string; ctaLabel: string }
+  {
+    tag: string;
+    basePrice: number;
+    prefix?: string;
+    suffix: string;
+    ctaLabel: string;
+  }
 > = {
   web: {
     tag: "Desarrollo Web",
-    priceLabel: "Desde $39.990 CLP · pago único",
+    basePrice: 39990,
+    prefix: "Desde ",
+    suffix: " · pago único",
     ctaLabel: "Ver 4 planes web",
   },
   herramientas: {
     tag: "Herramienta Pyme",
-    priceLabel: "$29.990 CLP · pago único",
+    basePrice: 29990,
+    suffix: " · pago único",
     ctaLabel: "Ver 5 plantillas A4",
   },
   llaveros: {
     tag: "A pedido",
-    priceLabel: "$2.490 c/u · 3x $6.990",
+    basePrice: 2490,
+    suffix: " c/u · 3x $6.990",
     ctaLabel: "Ver Llavero NFC",
   },
 };
 
 export function HomeView({ onSelectArea }: HomeViewProps) {
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const activeSeason = getActiveSeason();
+  const discountPercent = activeSeason ? activeSeason.descuento : 0;
 
   const scrollToSolutions = () => {
     document
@@ -60,6 +77,23 @@ export function HomeView({ onSelectArea }: HomeViewProps) {
           className="grid grid-cols-1 items-center gap-8 py-10 sm:py-14 lg:grid-cols-12 lg:gap-12 lg:py-16"
         >
           <div className="space-y-5 text-center lg:col-span-6 lg:text-left">
+            {activeSeason && (
+              <div
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--accent)",
+                  color: "var(--accent)",
+                }}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {activeSeason.nombre} · -{activeSeason.descuento}% OFF en todo
+                  el catálogo
+                </span>
+              </div>
+            )}
+
             <p
               className="text-xs font-semibold uppercase tracking-[0.2em]"
               style={{ color: "var(--accent)" }}
@@ -214,7 +248,7 @@ export function HomeView({ onSelectArea }: HomeViewProps) {
 
                   <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                     <div>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
                           className="text-xs font-semibold uppercase tracking-wider"
                           style={{ color: "var(--accent)" }}
@@ -225,7 +259,25 @@ export function HomeView({ onSelectArea }: HomeViewProps) {
                           className="text-xs font-medium"
                           style={{ color: "var(--text-secondary)" }}
                         >
-                          {meta.priceLabel}
+                          {discountPercent > 0 && (
+                            <span className="mr-1.5 line-through opacity-60">
+                              {formatCLP(meta.basePrice)}
+                            </span>
+                          )}
+                          <span
+                            className={discountPercent > 0 ? "font-bold" : ""}
+                            style={
+                              discountPercent > 0
+                                ? { color: "var(--accent)" }
+                                : undefined
+                            }
+                          >
+                            {meta.prefix ?? ""}
+                            {formatCLP(
+                              getDiscountedPrice(meta.basePrice, discountPercent)
+                            )}
+                          </span>
+                          {meta.suffix}
                         </span>
                       </div>
 

@@ -1,11 +1,16 @@
 import { FileText, Wifi } from "lucide-react";
-import type { AreaId } from "../data/catalog";
+import { getActiveSeason, getDiscountedPrice } from "../config/temporadas";
+import { formatCLP, type AreaId } from "../data/catalog";
 
 interface HeroCompositionProps {
   onSelectArea: (area: Exclude<AreaId, "inicio">) => void;
 }
 
 export function HeroComposition({ onSelectArea }: HeroCompositionProps) {
+  const activeSeason = getActiveSeason();
+  const discountPercent = activeSeason ? activeSeason.descuento : 0;
+  const quotePrice = getDiscountedPrice(29990, discountPercent);
+  const llaveroPrice = getDiscountedPrice(2490, discountPercent);
   return (
     <div
       className="relative mx-auto flex min-h-[300px] w-full max-w-xl items-center justify-center py-4 sm:min-h-[350px]"
@@ -159,7 +164,7 @@ export function HeroComposition({ onSelectArea }: HeroCompositionProps) {
               App PWA · PDF A4
             </span>
             <span className="font-bold" style={{ color: "var(--text-primary)" }}>
-              $29.990
+              {formatCLP(quotePrice).replace(" CLP", "")}
             </span>
           </div>
           <div
@@ -196,7 +201,8 @@ export function HeroComposition({ onSelectArea }: HeroCompositionProps) {
           className="mt-0.5 text-[9px] font-medium"
           style={{ color: "var(--text-secondary)" }}
         >
-          $2.490 · 3x $6.990
+          {formatCLP(llaveroPrice).replace(" CLP", "")}{" "}
+          {discountPercent > 0 ? `· -${discountPercent}%` : "· 3x $6.990"}
         </span>
       </button>
     </div>

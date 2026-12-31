@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Check, ShoppingCart } from "lucide-react";
+import { Check, ShoppingCart, Sparkles } from "lucide-react";
+import { getActiveSeason, getDiscountedPrice } from "../config/temporadas";
 import { formatCLP, WEB_PLANS, WEB_STEPS } from "../data/catalog";
 import { ScrollReveal } from "./ScrollReveal";
 
@@ -9,6 +10,8 @@ interface WebAreaViewProps {
 
 export function WebAreaView({ onAddToCart }: WebAreaViewProps) {
   const [addedId, setAddedId] = useState<string | null>(null);
+  const activeSeason = getActiveSeason();
+  const discountPercent = activeSeason ? activeSeason.descuento : 0;
 
   const handleAdd = (id: string) => {
     onAddToCart(id);
@@ -19,15 +22,30 @@ export function WebAreaView({ onAddToCart }: WebAreaViewProps) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-12">
       <div className="mb-8 max-w-2xl">
-        <span
-          className="inline-block rounded-full px-3 py-1 text-xs font-bold"
-          style={{
-            backgroundColor: "var(--bg-elevated)",
-            color: "var(--accent)",
-          }}
-        >
-          Sitios Web
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className="inline-block rounded-full px-3 py-1 text-xs font-bold"
+            style={{
+              backgroundColor: "var(--bg-elevated)",
+              color: "var(--accent)",
+            }}
+          >
+            Sitios Web
+          </span>
+          {activeSeason && (
+            <span
+              className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--accent)",
+                color: "var(--accent)",
+              }}
+            >
+              <Sparkles className="h-3 w-3" />
+              {activeSeason.nombre} · -{activeSeason.descuento}% OFF
+            </span>
+          )}
+        </div>
         <h1
           className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl"
           style={{ color: "var(--text-primary)" }}
@@ -118,12 +136,35 @@ export function WebAreaView({ onAddToCart }: WebAreaViewProps) {
                   {plan.description}
                 </p>
 
-                <p
-                  className="mt-4 text-2xl font-extrabold"
-                  style={{ color: "var(--accent)" }}
-                >
-                  {formatCLP(plan.unitPrice)}
-                </p>
+                <div className="mt-4 space-y-1">
+                  {discountPercent > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span
+                        className="line-through opacity-60"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
+                        {formatCLP(plan.unitPrice)}
+                      </span>
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                        style={{
+                          backgroundColor: "var(--bg-elevated)",
+                          color: "var(--accent)",
+                        }}
+                      >
+                        -{discountPercent}% {activeSeason?.nombre}
+                      </span>
+                    </div>
+                  )}
+                  <p
+                    className="text-2xl font-extrabold"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    {formatCLP(
+                      getDiscountedPrice(plan.unitPrice, discountPercent)
+                    )}
+                  </p>
+                </div>
               </div>
 
               <button

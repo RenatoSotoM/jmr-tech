@@ -118,12 +118,12 @@ export function CartDrawer({
                       style={{ color: "var(--text-secondary)" }}
                     >
                       {formatCLP(item.appliedUnitPrice)} c/u
-                      {item.hasBulkDiscount && (
+                      {item.discountLabel && (
                         <span
                           className="ml-1.5 font-bold"
                           style={{ color: "var(--accent)" }}
                         >
-                          · Dcto {item.product.bulkMinQty}+ aplicado
+                          · {item.discountLabel}
                         </span>
                       )}
                     </p>
@@ -210,7 +210,7 @@ export function CartDrawer({
                   color: "var(--accent)",
                 }}
               >
-                <span>Ahorro por pack</span>
+                <span>Ahorro aplicado</span>
                 <span>-{formatCLP(totalSavings)}</span>
               </div>
             )}

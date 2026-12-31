@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getActiveSeason, getDiscountedPrice } from "../config/temporadas";
 import {
   ALL_CATALOG_ITEMS,
   formatCLP,
@@ -17,6 +18,7 @@ export interface ResolvedCartItem {
   qty: number;
   appliedUnitPrice: number;
   hasBulkDiscount: boolean;
+  discountLabel?: string;
   lineTotal: number;
   lineSavings: number;
 }
@@ -51,33 +53,57 @@ export function useCart() {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(entries));
   }, [entries]);
 
+  const activeSeason = getActiveSeason();
+  const discountPercent = activeSeason ? activeSeason.descuento : 0;
+
   const items: ResolvedCartItem[] = useMemo(() => {
     const result: ResolvedCartItem[] = [];
     for (const entry of entries) {
       const product = ALL_CATALOG_ITEMS.find((p) => p.id === entry.id);
       if (!product) continue;
 
-      const hasBulkDiscount =
+      const regularTotal = product.unitPrice * entry.qty;
+      const seasonUnitPrice = getDiscountedPrice(
+        product.unitPrice,
+        discountPercent
+      );
+      const seasonTotal =
+        discountPercent > 0 ? seasonUnitPrice * entry.qty : regularTotal;
+
+      const hasBulkRule =
         typeof product.bulkMinQty === "number" &&
         entry.qty >= product.bulkMinQty &&
         (typeof product.bulkTotalForMinQty === "number" ||
           typeof product.bulkPrice === "number");
 
-      let lineTotal: number;
-      let appliedUnitPrice: number;
-
-      if (hasBulkDiscount && typeof product.bulkTotalForMinQty === "number") {
-        lineTotal = Math.round(
+      let bulkTotal = regularTotal;
+      if (hasBulkRule && typeof product.bulkTotalForMinQty === "number") {
+        bulkTotal = Math.round(
           (product.bulkTotalForMinQty / product.bulkMinQty!) * entry.qty
         );
-        appliedUnitPrice = Math.round(lineTotal / entry.qty);
-      } else if (hasBulkDiscount && typeof product.bulkPrice === "number") {
-        appliedUnitPrice = product.bulkPrice;
-        lineTotal = appliedUnitPrice * entry.qty;
-      } else {
-        appliedUnitPrice = product.unitPrice;
-        lineTotal = appliedUnitPrice * entry.qty;
+      } else if (hasBulkRule && typeof product.bulkPrice === "number") {
+        bulkTotal = product.bulkPrice * entry.qty;
       }
+
+      // Se aplica el mejor descuento vigente (sin acumular temporada + pack)
+      const useSeason = discountPercent > 0 && seasonTotal <= bulkTotal;
+      const useBulk = !useSeason && hasBulkRule && bulkTotal < regularTotal;
+
+      const lineTotal = useSeason
+        ? seasonTotal
+        : useBulk
+          ? bulkTotal
+          : regularTotal;
+      const appliedUnitPrice = useSeason
+        ? seasonUnitPrice
+        : Math.round(lineTotal / entry.qty);
+
+      const discountLabel =
+        useSeason && activeSeason
+          ? `-${discountPercent}% ${activeSeason.nombre}`
+          : useBulk
+            ? `Dcto ${product.bulkMinQty}+ aplicado`
+            : undefined;
 
       const referenceUnitPrice = product.compareAtPrice ?? product.unitPrice;
       const lineSavings = Math.max(
@@ -89,13 +115,14 @@ export function useCart() {
         product,
         qty: entry.qty,
         appliedUnitPrice,
-        hasBulkDiscount,
+        hasBulkDiscount: useBulk,
+        discountLabel,
         lineTotal,
         lineSavings,
       });
     }
     return result;
-  }, [entries]);
+  }, [entries, activeSeason, discountPercent]);
 
   const totalQty = useMemo(
     () => items.reduce((sum, item) => sum + item.qty, 0),
@@ -141,8 +168,8 @@ export function useCart() {
 
   const buildOrderMessage = () => {
     const lines = items.map((item) => {
-      const discountTag = item.hasBulkDiscount
-        ? ` (c/u ${formatCLP(item.appliedUnitPrice)} - dcto por ${item.product.bulkMinQty}+)`
+      const discountTag = item.discountLabel
+        ? ` (c/u ${formatCLP(item.appliedUnitPrice)} · ${item.discountLabel})`
         : "";
       return `• ${item.qty}x ${item.product.name}${discountTag}: ${formatCLP(
         item.lineTotal
@@ -156,7 +183,10 @@ export function useCart() {
     ];
 
     if (totalSavings > 0) {
-      parts.push("", `Ahorro aplicado: -${formatCLP(totalSavings)}`);
+      const seasonTag = activeSeason
+        ? ` (${activeSeason.nombre} -${discountPercent}%)`
+        : "";
+      parts.push("", `Ahorro aplicado${seasonTag}: -${formatCLP(totalSavings)}`);
     }
 
     parts.push(

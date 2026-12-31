@@ -18,8 +18,15 @@ export interface PromoSeason {
 }
 
 /**
- * Cambia a un SeasonId (ej. "navidad", "halloween") para probar manualmente,
- * o déjalo en null para detección automática por fecha.
+ * Control único de temporada para toda la web y #comprobante:
+ * - "auto": detecta automáticamente según la fecha actual.
+ * - SeasonId (ej. "navidad", "anoNuevo", "halloween"): fuerza esa temporada.
+ * - null: desactiva por completo los descuentos de temporada (precios normales).
+ */
+export const ACTIVE_SEASON_ID: SeasonId | "auto" | null = "auto";
+
+/**
+ * Alias de compatibilidad (si prefieres forzar desde aquí, usa ACTIVE_SEASON_ID).
  */
 export const TEMPORADA_MANUAL: SeasonId | null = null;
 
@@ -88,8 +95,16 @@ function isDateInRange(mmdd: string, inicio: string, fin: string): boolean {
 }
 
 export function getActiveSeason(date: Date = new Date()): PromoSeason | null {
-  if (TEMPORADA_MANUAL) {
-    return PROMO_SEASONS.find((s) => s.id === TEMPORADA_MANUAL) ?? null;
+  if (ACTIVE_SEASON_ID === null) {
+    return null;
+  }
+
+  const forcedManual =
+    TEMPORADA_MANUAL ??
+    (ACTIVE_SEASON_ID !== "auto" ? ACTIVE_SEASON_ID : null);
+
+  if (forcedManual) {
+    return PROMO_SEASONS.find((s) => s.id === forcedManual) ?? null;
   }
 
   if (typeof window !== "undefined") {

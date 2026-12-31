@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Check, Download, FileText, ShoppingCart, WifiOff } from "lucide-react";
+import {
+  Check,
+  Download,
+  FileText,
+  ShoppingCart,
+  Sparkles,
+  WifiOff,
+} from "lucide-react";
+import { getActiveSeason, getDiscountedPrice } from "../config/temporadas";
 import { formatCLP, TOOL_PRODUCTS } from "../data/catalog";
 import {
   QuoteTemplatePreview,
@@ -80,6 +88,8 @@ export function ToolsAreaView({ onAddToCart }: ToolsAreaViewProps) {
   const [addedId, setAddedId] = useState<string | null>(null);
 
   const product = TOOL_PRODUCTS[0];
+  const activeSeason = getActiveSeason();
+  const discountPercent = activeSeason ? activeSeason.descuento : 0;
 
   const selectedTemplate =
     QUOTE_TEMPLATES.find((item) => item.id === selectedTemplateId) ??
@@ -381,11 +391,33 @@ export function ToolsAreaView({ onAddToCart }: ToolsAreaViewProps) {
                   >
                     Valor lanzamiento
                   </p>
+                  {discountPercent > 0 && (
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                      <span
+                        className="line-through opacity-60"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
+                        {formatCLP(product.unitPrice)}
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold"
+                        style={{
+                          backgroundColor: "var(--bg-elevated)",
+                          color: "var(--accent)",
+                        }}
+                      >
+                        <Sparkles className="h-3 w-3" />-{discountPercent}%{" "}
+                        {activeSeason?.nombre}
+                      </span>
+                    </div>
+                  )}
                   <p
                     className="mt-1 text-3xl font-extrabold tracking-tight"
                     style={{ color: "var(--text-primary)" }}
                   >
-                    {formatCLP(product.unitPrice)}
+                    {formatCLP(
+                      getDiscountedPrice(product.unitPrice, discountPercent)
+                    )}
                   </p>
                   <p
                     className="mt-0.5 text-xs"
