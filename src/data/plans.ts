@@ -1,4 +1,9 @@
-export type PlanId = "landing" | "emprende" | "negocio" | "sistema";
+export type PlanId =
+  | "landing"
+  | "catalogo"
+  | "emprende"
+  | "completo"
+  | "cotizaciones";
 
 export interface Plan {
   id: PlanId;
@@ -17,69 +22,83 @@ export const PLANS: Plan[] = [
   {
     id: "landing",
     name: "Landing Simple",
-    basePrice: 80000,
+    basePrice: 39990,
     suffix: "CLP · pago único",
-    description: "Página informativa de una sola vista para presentar tu negocio.",
+    description: "Página informativa de una vista, rápida y adaptable a celular.",
     receiptDescription:
-      "Página informativa de una sola vista, adaptable a celular y PC, con botones directos a WhatsApp e Instagram.",
+      "Página informativa de una vista, rápida y adaptable a celular, con botones directos a WhatsApp.",
     highlight: false,
     items: [
       "Diseño adaptable a celular y PC",
       "Presentación, servicios y contacto",
-      "Botones directos a WhatsApp e Instagram",
-      "Sin carrito ni dominio propio",
+      "Botones directos a WhatsApp",
     ],
     modalButtonLabel: "Ver condiciones",
   },
   {
-    id: "emprende",
-    name: "Plan Emprende (WSP)",
-    basePrice: 100000,
+    id: "catalogo",
+    name: "Web Catálogo",
+    basePrice: 44990,
     suffix: "CLP · pago único",
-    description: "Ideal para pymes que venden directo por Instagram o WhatsApp.",
+    description: "Catálogo completo con carrito y pedidos directo a WhatsApp.",
     receiptDescription:
-      "Catálogo web con carrito y pedido directo a WhatsApp, sin comisiones ni mensualidades.",
+      "Catálogo completo con carrito de compras y envío de pedidos directo a WhatsApp, sin comisiones.",
     highlight: false,
     items: [
       "Diseño adaptable a celular y PC",
       "Catálogo con carrito directo a WhatsApp",
       "Sin comisiones por venta ni mensualidades",
-      "Publicación lista en internet",
-    ],
-    modalButtonLabel: "Ver simulador",
-  },
-  {
-    id: "negocio",
-    name: "Plan Negocio (.cl)",
-    basePrice: 120000,
-    suffix: "CLP · primer año",
-    description: "Catálogo con carrito a WhatsApp y dirección propia para tu marca.",
-    receiptDescription:
-      "Todo lo del Plan Emprende más configuración de dominio .cl a tu nombre (primer año) y soporte inicial.",
-    highlight: true,
-    items: [
-      "Todo lo incluido en Plan Emprende",
-      "Dominio .cl registrado a tu nombre",
-      "Renovación anual posterior a tu nombre",
-      "Soporte inicial post-publicación",
     ],
     modalButtonLabel: "Ver condiciones",
   },
   {
-    id: "sistema",
-    name: "Plan Sistema Completo",
-    basePrice: 180000,
-    desde: true,
-    suffix: "CLP · según alcance",
-    description: "Para negocios con cuentas, base de datos o gestión interna.",
+    id: "emprende",
+    name: "Modelo Emprende",
+    basePrice: 64990,
+    suffix: "CLP · primer año",
+    description:
+      "Incluye todo lo anterior + dominio .cl por el primer año a tu nombre.",
     receiptDescription:
-      "Desarrollo web a medida con dominio .cl, cuentas de usuario, base de datos o panel de gestión según alcance.",
+      "Web Catálogo con carrito a WhatsApp más dominio .cl registrado a tu nombre por el primer año.",
+    highlight: true,
+    items: [
+      "Todo lo incluido en Web Catálogo",
+      "Dominio .cl por el primer año a tu nombre",
+      "Renovación anual posterior directa por el cliente",
+    ],
+    modalButtonLabel: "Ver condiciones",
+  },
+  {
+    id: "completo",
+    name: "Paquete Completo",
+    basePrice: 89990,
+    suffix: "CLP · pago único",
+    description:
+      "Incluye dominio .cl por 1 año + panel de control para productos, stock y precios.",
+    receiptDescription:
+      "Todo lo del Modelo Emprende (dominio .cl 1er año a tu nombre) más panel de control para productos, stock y precios.",
     highlight: false,
     items: [
-      "Todo lo anterior + dominio .cl",
-      "Inicio de sesión y cuentas de usuario",
-      "Panel para productos, stock o pedidos",
-      "Integraciones a medida",
+      "Todo lo anterior + dominio .cl (1er año)",
+      "Panel de control para añadir productos",
+      "Control de stock y actualización de precios",
+    ],
+    modalButtonLabel: "Ver condiciones",
+  },
+  {
+    id: "cotizaciones",
+    name: "Generador de Cotizaciones (5 Plantillas)",
+    basePrice: 29990,
+    suffix: "CLP · pago único",
+    description:
+      "Exporta en PDF (.pdf), Excel (.xlsx) y Word (.docx) con 5 plantillas A4.",
+    receiptDescription:
+      "Generador de Cotizaciones personalizado con tu logo, 5 plantillas A4 y exportación en PDF, Excel y Word.",
+    highlight: false,
+    items: [
+      "5 plantillas A4 distintas según rubro",
+      "Exportación en PDF, Excel y Word",
+      "Subtotal, IVA 19% opcional y folio único",
     ],
     modalButtonLabel: "Ver condiciones",
   },
