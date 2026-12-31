@@ -6,8 +6,8 @@ export const HOME_NAV_SECTIONS = [
   { id: "clientes", label: "Reseñas" },
 ] as const;
 
-export type AreaId = "inicio" | "web" | "herramientas";
-export type ProductCategory = "web" | "herramientas";
+export type AreaId = "inicio" | "web" | "herramientas" | "llaveros";
+export type ProductCategory = "web" | "herramientas" | "llaveros";
 
 export interface AreaCard {
   id: Exclude<AreaId, "inicio">;
@@ -24,8 +24,10 @@ export interface CatalogItem {
   name: string;
   description: string;
   unitPrice: number;
+  compareAtPrice?: number;
   bulkPrice?: number;
   bulkMinQty?: number;
+  bulkTotalForMinQty?: number;
   stock?: number;
   badge?: string;
 }
@@ -47,6 +49,14 @@ export const AREA_CARDS: AreaCard[] = [
     image: "/areas/herramientas-pyme.png",
     imageAlt:
       "Generador de cotizaciones PWA instalable con 5 plantillas A4 en PDF de alta nitidez",
+  },
+  {
+    id: "llaveros",
+    title: "Llaveros NFC",
+    slogan:
+      "El NFC funciona con lo que tú quieras y se hace a pedido. Desde $2.990 c/u o 3 por $7.990.",
+    image: "/areas/llaveros.png",
+    imageAlt: "Llavero NFC personalizado hecho a pedido",
   },
 ];
 
@@ -105,9 +115,25 @@ export const TOOL_PRODUCTS: CatalogItem[] = [
   },
 ];
 
+export const LLAVERO_PRODUCTS: CatalogItem[] = [
+  {
+    id: "llavero-nfc",
+    category: "llaveros",
+    name: "Llavero NFC Personalizado",
+    description:
+      "El NFC funciona con lo que tú quieras y se hace a pedido. Tanto el diseño exterior como el contenido que abre al acercarlo al celular (carta digital, dedicatoria, fotos, enlaces o música) quedan 100% a tu elección.",
+    unitPrice: 2990,
+    bulkPrice: 2663,
+    bulkMinQty: 3,
+    bulkTotalForMinQty: 7990,
+    badge: "A pedido · 3x $7.990",
+  },
+];
+
 export const ALL_CATALOG_ITEMS: CatalogItem[] = [
   ...WEB_PLANS,
   ...TOOL_PRODUCTS,
+  ...LLAVERO_PRODUCTS,
 ];
 
 export function formatCLP(amount: number): string {

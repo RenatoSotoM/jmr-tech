@@ -3,7 +3,8 @@ export type PlanId =
   | "catalogo"
   | "emprende"
   | "completo"
-  | "cotizaciones";
+  | "cotizaciones"
+  | "llavero";
 
 export interface Plan {
   id: PlanId;
@@ -99,6 +100,23 @@ export const PLANS: Plan[] = [
       "5 plantillas A4 distintas según rubro",
       "App PWA instalable (funciona sin internet)",
       "Exportación en PDF de alta nitidez",
+    ],
+    modalButtonLabel: "Ver condiciones",
+  },
+  {
+    id: "llavero",
+    name: "Llavero NFC Personalizado",
+    basePrice: 2990,
+    suffix: "CLP · $2.990 c/u (3x $7.990)",
+    description:
+      "Llavero con chip NFC integrado hecho a pedido. Diseño exterior y contenido digital a elección del cliente.",
+    receiptDescription:
+      "Llavero físico con chip NFC programado a pedido (Android y iPhone, sin apps), con enlace único privado y diseño/contenido digital a elección del cliente.",
+    highlight: false,
+    items: [
+      "Llavero físico con chip NFC programado a pedido",
+      "Diseño exterior y contenido digital a elección",
+      "Enlace único y privado sin anuncios",
     ],
     modalButtonLabel: "Ver condiciones",
   },

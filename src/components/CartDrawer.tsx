@@ -94,7 +94,8 @@ export function CartDrawer({
                 Tu carrito está vacío.
               </p>
               <p className="mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>
-                Puedes mezclar sitios web y herramientas pyme en un mismo pedido.
+                Puedes mezclar sitios web, el generador de cotizaciones y llaveros
+                NFC en un mismo pedido.
               </p>
             </div>
           ) : (
@@ -122,7 +123,7 @@ export function CartDrawer({
                           className="ml-1.5 font-bold"
                           style={{ color: "var(--accent)" }}
                         >
-                          · Dcto 5+ aplicado
+                          · Dcto {item.product.bulkMinQty}+ aplicado
                         </span>
                       )}
                     </p>
@@ -209,7 +210,7 @@ export function CartDrawer({
                   color: "var(--accent)",
                 }}
               >
-                <span>Ahorro por 5+ unidades</span>
+                <span>Ahorro por pack</span>
                 <span>-{formatCLP(totalSavings)}</span>
               </div>
             )}

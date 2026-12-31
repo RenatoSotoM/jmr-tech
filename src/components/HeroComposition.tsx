@@ -1,4 +1,4 @@
-import { FileText } from "lucide-react";
+import { FileText, Wifi } from "lucide-react";
 import type { AreaId } from "../data/catalog";
 
 interface HeroCompositionProps {
@@ -173,6 +173,31 @@ export function HeroComposition({ onSelectArea }: HeroCompositionProps) {
             5 plantillas por rubro
           </p>
         </div>
+      </button>
+
+      {/* 3. Llavero NFC circular -> Llaveros NFC */}
+      <button
+        type="button"
+        onClick={() => onSelectArea("llaveros")}
+        aria-label="Explorar Llaveros NFC Personalizados"
+        className="absolute top-3 right-2 z-30 flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-full border-2 p-2 text-center shadow-md transition-transform duration-500 [transform:rotateY(-8deg)_rotateX(5deg)] hover:[transform:rotateY(0deg)_rotateX(0deg)_scale(1.05)] active:scale-95 sm:top-5 sm:right-4 sm:h-28 sm:w-28"
+        style={{
+          backgroundColor: "var(--bg-surface)",
+          borderColor: "var(--accent)",
+          color: "var(--text-primary)",
+        }}
+      >
+        <Wifi
+          className="mb-1 h-3.5 w-3.5 rotate-90"
+          style={{ color: "var(--accent)" }}
+        />
+        <span className="text-[11px] font-bold leading-tight">Llavero NFC</span>
+        <span
+          className="mt-0.5 text-[9px] font-medium"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          $2.990 · 3x $7.990
+        </span>
       </button>
     </div>
   );

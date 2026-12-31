@@ -9,6 +9,11 @@ import { HOME_NAV_SECTIONS, type AreaId } from "./data/catalog";
 import { useCart } from "./hooks/useCart";
 import { useTheme } from "./hooks/useTheme";
 
+const LlaverosAreaView = lazy(() =>
+  import("./components/LlaverosAreaView").then((m) => ({
+    default: m.LlaverosAreaView,
+  }))
+);
 const ReceiptGenerator = lazy(() =>
   import("./components/ReceiptGenerator").then((m) => ({
     default: m.ReceiptGenerator,
@@ -50,6 +55,7 @@ const AREA_LABELS: Record<AreaId, string> = {
   inicio: "Volviendo al inicio...",
   web: "Cargando Sitios Web...",
   herramientas: "Cargando Herramientas Pyme...",
+  llaveros: "Cargando Llaveros NFC...",
 };
 
 export default function App() {
@@ -169,6 +175,11 @@ export default function App() {
             {activeArea === "herramientas" && (
               <ToolsAreaView onAddToCart={(id) => cart.addItem(id, 1)} />
             )}
+            {activeArea === "llaveros" && (
+              <LlaverosAreaView
+                onAddToCart={(id, qty) => cart.addItem(id, qty)}
+              />
+            )}
           </Suspense>
         )}
       </main>
@@ -216,6 +227,13 @@ export default function App() {
                 className="cursor-pointer transition hover:opacity-75"
               >
                 Generador de Cotizaciones
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectArea("llaveros")}
+                className="cursor-pointer transition hover:opacity-75"
+              >
+                Llaveros NFC Personalizados
               </button>
             </div>
           </div>

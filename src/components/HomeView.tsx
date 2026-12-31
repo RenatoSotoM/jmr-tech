@@ -18,6 +18,7 @@ interface HomeViewProps {
 const FALLBACK_GRADIENTS: Record<AreaCard["id"], string> = {
   web: "linear-gradient(135deg, #1e293b 0%, #334155 100%)",
   herramientas: "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)",
+  llaveros: "linear-gradient(135deg, #312e81 0%, #4338ca 100%)",
 };
 
 const AREA_META: Record<
@@ -33,6 +34,11 @@ const AREA_META: Record<
     tag: "Herramienta Pyme",
     priceLabel: "$29.990 CLP · pago único",
     ctaLabel: "Ver 5 plantillas A4",
+  },
+  llaveros: {
+    tag: "A pedido",
+    priceLabel: "$2.990 c/u · 3x $7.990",
+    ctaLabel: "Ver Llavero NFC",
   },
 };
 
@@ -79,9 +85,9 @@ export function HomeView({ onSelectArea }: HomeViewProps) {
               className="mx-auto max-w-xl text-sm leading-relaxed sm:text-base lg:mx-0"
               style={{ color: "var(--text-secondary)" }}
             >
-              Desarrollo web rápido para negocios y un generador de cotizaciones
-              PWA instalable (sin internet) en PDF de alta nitidez para PyMEs.
-              Sin comisiones ocultas.
+              Sitios web rápidos para negocios, generador de cotizaciones PWA en
+              PDF y llaveros NFC personalizados a pedido. Sin comisiones
+              ocultas.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1 lg:justify-start">
@@ -148,7 +154,7 @@ export function HomeView({ onSelectArea }: HomeViewProps) {
               className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl"
               style={{ color: "var(--text-primary)" }}
             >
-              Dos herramientas concretas para tu negocio
+              Tres áreas claras para tu negocio o regalo
             </h2>
           </div>
           <p
@@ -159,14 +165,23 @@ export function HomeView({ onSelectArea }: HomeViewProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {AREA_CARDS.map((area, index) => {
             const isBroken = brokenImages[area.id];
             const meta = AREA_META[area.id];
             return (
               <ScrollReveal key={area.id} delayMs={index * 80}>
                 <article
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${area.title}: ${area.slogan}`}
                   onClick={() => onSelectArea(area.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectArea(area.id);
+                    }
+                  }}
                   className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
                   style={{
                     backgroundColor: "var(--bg-surface)",

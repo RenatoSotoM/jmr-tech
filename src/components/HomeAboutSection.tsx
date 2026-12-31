@@ -7,17 +7,17 @@ const STEPS = [
   {
     number: "02",
     title: "Desarrollo ágil",
-    text: "Armamos tu sitio web o herramienta de cotización con estructura clara.",
+    text: "Armamos tu sitio web, cotizador PWA o llavero NFC a pedido con estructura clara.",
   },
   {
     number: "03",
     title: "Revisión",
-    text: "Validas cada detalle antes de publicar o entregar tu herramienta.",
+    text: "Validas cada detalle antes de publicar o programar tu entrega.",
   },
   {
     number: "04",
     title: "Entrega lista",
-    text: "Recibes tu web funcionando o tus herramientas listas para usar.",
+    text: "Recibes tu web funcionando, tu herramienta lista o tu llavero NFC programado.",
   },
 ] as const;
 
@@ -50,10 +50,14 @@ export function HomeAboutSection() {
             style={{ color: "var(--text-secondary)" }}
           >
             En <strong style={{ color: "var(--text-primary)" }}>JMR Tech</strong> ayudamos a
-            emprendedores y pymes en Chile a dar el salto digital con{" "}
-            <strong style={{ color: "var(--text-primary)" }}>sitios web rápidos</strong> y{" "}
+            emprendedores, pymes y clientes en Chile con{" "}
+            <strong style={{ color: "var(--text-primary)" }}>sitios web rápidos</strong>,{" "}
             <strong style={{ color: "var(--text-primary)" }}>
-              herramientas prácticas de cotización
+              generador de cotizaciones PWA
+            </strong>{" "}
+            y{" "}
+            <strong style={{ color: "var(--text-primary)" }}>
+              llaveros NFC personalizados a pedido
             </strong>
             , con trato directo y precios claros desde el primer día.
           </p>

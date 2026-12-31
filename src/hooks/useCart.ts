@@ -58,17 +58,32 @@ export function useCart() {
       if (!product) continue;
 
       const hasBulkDiscount =
-        typeof product.bulkPrice === "number" &&
         typeof product.bulkMinQty === "number" &&
-        entry.qty >= product.bulkMinQty;
+        entry.qty >= product.bulkMinQty &&
+        (typeof product.bulkTotalForMinQty === "number" ||
+          typeof product.bulkPrice === "number");
 
-      const appliedUnitPrice = hasBulkDiscount
-        ? product.bulkPrice!
-        : product.unitPrice;
-      const lineTotal = appliedUnitPrice * entry.qty;
-      const lineSavings = hasBulkDiscount
-        ? (product.unitPrice - appliedUnitPrice) * entry.qty
-        : 0;
+      let lineTotal: number;
+      let appliedUnitPrice: number;
+
+      if (hasBulkDiscount && typeof product.bulkTotalForMinQty === "number") {
+        lineTotal = Math.round(
+          (product.bulkTotalForMinQty / product.bulkMinQty!) * entry.qty
+        );
+        appliedUnitPrice = Math.round(lineTotal / entry.qty);
+      } else if (hasBulkDiscount && typeof product.bulkPrice === "number") {
+        appliedUnitPrice = product.bulkPrice;
+        lineTotal = appliedUnitPrice * entry.qty;
+      } else {
+        appliedUnitPrice = product.unitPrice;
+        lineTotal = appliedUnitPrice * entry.qty;
+      }
+
+      const referenceUnitPrice = product.compareAtPrice ?? product.unitPrice;
+      const lineSavings = Math.max(
+        referenceUnitPrice * entry.qty - lineTotal,
+        0
+      );
 
       result.push({
         product,
@@ -127,7 +142,7 @@ export function useCart() {
   const buildOrderMessage = () => {
     const lines = items.map((item) => {
       const discountTag = item.hasBulkDiscount
-        ? ` (c/u ${formatCLP(item.appliedUnitPrice)} - dcto por 5+)`
+        ? ` (c/u ${formatCLP(item.appliedUnitPrice)} - dcto por ${item.product.bulkMinQty}+)`
         : "";
       return `• ${item.qty}x ${item.product.name}${discountTag}: ${formatCLP(
         item.lineTotal
@@ -141,7 +156,7 @@ export function useCart() {
     ];
 
     if (totalSavings > 0) {
-      parts.push("", `Ahorro aplicado (5+ unidades): -${formatCLP(totalSavings)}`);
+      parts.push("", `Ahorro aplicado: -${formatCLP(totalSavings)}`);
     }
 
     parts.push(
