@@ -24,6 +24,11 @@ const TarjetaQR = lazy(() =>
     default: m.TarjetaQR,
   }))
 );
+const TermsModal = lazy(() =>
+  import("./components/TermsModal").then((m) => ({
+    default: m.TermsModal,
+  }))
+);
 const ToolsAreaView = lazy(() =>
   import("./components/ToolsAreaView").then((m) => ({
     default: m.ToolsAreaView,
@@ -65,6 +70,7 @@ export default function App() {
   const [activeArea, setActiveArea] = useState<AreaId>("inicio");
   const [transitionLabel, setTransitionLabel] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [showReceipt, setShowReceipt] = useState(
     window.location.hash === "#comprobante"
   );
@@ -265,13 +271,23 @@ export default function App() {
           style={{ borderColor: "var(--border-subtle)" }}
         >
           <span>© {CURRENT_YEAR} JMR Tech · Todos los derechos reservados</span>
-          <span>Atención directa online para todo Chile</span>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setIsTermsOpen(true)}
+              className="cursor-pointer underline underline-offset-2 transition hover:opacity-75"
+            >
+              Términos y condiciones
+            </button>
+            <span>Atención directa online para todo Chile</span>
+          </div>
         </div>
       </footer>
 
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
+        onOpenTerms={() => setIsTermsOpen(true)}
         items={cart.items}
         totalAmount={cart.totalAmount}
         totalSavings={cart.totalSavings}
@@ -280,6 +296,15 @@ export default function App() {
         onClearCart={cart.clearCart}
         buildOrderMessage={cart.buildOrderMessage}
       />
+
+      {isTermsOpen && (
+        <Suspense fallback={null}>
+          <TermsModal
+            isOpen={isTermsOpen}
+            onClose={() => setIsTermsOpen(false)}
+          />
+        </Suspense>
+      )}
 
       <AreaTransitionLoader
         visible={transitionLabel !== null}

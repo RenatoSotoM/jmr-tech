@@ -5,6 +5,7 @@ import type { ResolvedCartItem } from "../hooks/useCart";
 interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenTerms: () => void;
   items: ResolvedCartItem[];
   totalAmount: number;
   totalSavings: number;
@@ -17,6 +18,7 @@ interface CartDrawerProps {
 export function CartDrawer({
   isOpen,
   onClose,
+  onOpenTerms,
   items,
   totalAmount,
   totalSavings,
@@ -221,6 +223,22 @@ export function CartDrawer({
                 {formatCLP(totalAmount)}
               </span>
             </div>
+
+            <p
+              className="text-[11px] leading-relaxed"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              Al confirmar tu pedido aceptas los{" "}
+              <button
+                type="button"
+                onClick={onOpenTerms}
+                className="cursor-pointer font-semibold underline underline-offset-2 transition hover:opacity-80"
+                style={{ color: "var(--accent)" }}
+              >
+                Términos y Condiciones
+              </button>{" "}
+              (abono 50% para iniciar y 50% antes de la entrega).
+            </p>
 
             <button
               type="button"
