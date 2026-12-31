@@ -91,14 +91,14 @@ export const PLANS: Plan[] = [
     basePrice: 29990,
     suffix: "CLP · pago único",
     description:
-      "Exporta en PDF (.pdf), Excel (.xlsx) y Word (.docx) con 5 plantillas A4.",
+      "App PWA instalable (sin internet) con 5 plantillas A4 y exportación en PDF de alta nitidez.",
     receiptDescription:
-      "Generador de Cotizaciones personalizado con tu logo, 5 plantillas A4 y exportación en PDF, Excel y Word.",
+      "Generador de Cotizaciones PWA instalable personalizado con tu logo, 5 plantillas A4 y exportación en PDF de alta nitidez.",
     highlight: false,
     items: [
       "5 plantillas A4 distintas según rubro",
-      "Exportación en PDF, Excel y Word",
-      "Subtotal, IVA 19% opcional y folio único",
+      "App PWA instalable (funciona sin internet)",
+      "Exportación en PDF de alta nitidez",
     ],
     modalButtonLabel: "Ver condiciones",
   },

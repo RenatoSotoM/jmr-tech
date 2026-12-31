@@ -80,7 +80,8 @@ export function HomeView({ onSelectArea }: HomeViewProps) {
               style={{ color: "var(--text-secondary)" }}
             >
               Desarrollo web rápido para negocios y un generador de cotizaciones
-              en PDF, Excel y Word listo para PyMEs. Sin comisiones ocultas.
+              PWA instalable (sin internet) en PDF de alta nitidez para PyMEs.
+              Sin comisiones ocultas.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1 lg:justify-start">

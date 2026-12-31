@@ -43,10 +43,10 @@ export const AREA_CARDS: AreaCard[] = [
     id: "herramientas",
     title: "Herramientas Pyme",
     slogan:
-      "Generador de cotizaciones con 5 plantillas A4 en PDF, Excel y Word.",
+      "App PWA instalable (sin internet) con 5 plantillas A4 y exportación en PDF de alta nitidez.",
     image: "/areas/herramientas-pyme.png",
     imageAlt:
-      "Generador de cotizaciones A4 para pymes en formatos PDF, Excel y Word",
+      "Generador de cotizaciones PWA instalable con 5 plantillas A4 en PDF de alta nitidez",
   },
 ];
 
@@ -99,9 +99,9 @@ export const TOOL_PRODUCTS: CatalogItem[] = [
     category: "herramientas",
     name: "Generador de Cotizaciones (5 Plantillas)",
     description:
-      "Exporta en PDF (.pdf), Excel (.xlsx) y Word (.docx). Cálculo automático de subtotal, IVA 19% opcional, total CLP, folio único y datos de empresa en localStorage.",
+      "App PWA instalable que funciona sin internet. Incluye 5 plantillas A4, exportación en PDF de alta nitidez, subtotal, IVA 19% opcional, folio único y datos de empresa en localStorage.",
     unitPrice: 29990,
-    badge: "PDF · Excel · Word",
+    badge: "PWA · Solo PDF",
   },
 ];
 

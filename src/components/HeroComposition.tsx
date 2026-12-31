@@ -156,7 +156,7 @@ export function HeroComposition({ onSelectArea }: HeroCompositionProps) {
         >
           <div className="flex items-center justify-between text-[10px]">
             <span style={{ color: "var(--text-secondary)" }}>
-              PDF · Excel · Word
+              App PWA · PDF A4
             </span>
             <span className="font-bold" style={{ color: "var(--text-primary)" }}>
               $29.990

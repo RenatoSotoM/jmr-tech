@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  Check,
-  Download,
-  FileSpreadsheet,
-  FileText,
-  ShoppingCart,
-} from "lucide-react";
+import { Check, Download, FileText, ShoppingCart, WifiOff } from "lucide-react";
 import { formatCLP, TOOL_PRODUCTS } from "../data/catalog";
 import {
   QuoteTemplatePreview,
@@ -63,10 +57,10 @@ const QUOTE_TEMPLATES: QuoteTemplate[] = [
 ];
 
 const QUOTE_FEATURES = [
+  "App PWA instalable (funciona sin internet)",
   "5 plantillas A4 distintas según tu rubro",
-  "Exporta en PDF (.pdf), Excel (.xlsx) y Word (.docx)",
-  "Subtotal, IVA 19% opcional y folio único incremental",
-  "Personalizado con el logo y los datos de tu negocio",
+  "Exporta en PDF (.pdf) de alta nitidez",
+  "Subtotal, IVA 19% opcional, folio único y tu logo",
 ] as const;
 
 const QUOTE_COUNTER_KEY = "jmr-quote-counter";
@@ -132,9 +126,9 @@ export function ToolsAreaView({ onAddToCart }: ToolsAreaViewProps) {
             className="text-sm leading-relaxed sm:text-base"
             style={{ color: "var(--text-secondary)" }}
           >
-            Crea y descarga cotizaciones profesionales desde tu navegador en
-            PDF, Excel y Word, personalizadas con el logo y los datos de tu
-            negocio. Sin mensualidades ni dependencias en la nube.
+            App PWA instalable que funciona sin internet. Crea y descarga
+            cotizaciones profesionales en PDF de alta nitidez desde tu PC o
+            celular, personalizadas con el logo y los datos de tu negocio.
           </p>
         </div>
       </ScrollReveal>
@@ -171,7 +165,7 @@ export function ToolsAreaView({ onAddToCart }: ToolsAreaViewProps) {
                   className="h-3.5 w-3.5"
                   style={{ color: "var(--accent)" }}
                 />
-                PDF (.pdf)
+                PDF (.pdf) alta nitidez
               </span>
               <span
                 className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
@@ -181,25 +175,11 @@ export function ToolsAreaView({ onAddToCart }: ToolsAreaViewProps) {
                   color: "var(--text-primary)",
                 }}
               >
-                <FileSpreadsheet
+                <WifiOff
                   className="h-3.5 w-3.5"
                   style={{ color: "var(--accent)" }}
                 />
-                Excel (.xlsx)
-              </span>
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
-                style={{
-                  backgroundColor: "var(--bg-surface)",
-                  borderColor: "var(--border-subtle)",
-                  color: "var(--text-primary)",
-                }}
-              >
-                <FileText
-                  className="h-3.5 w-3.5"
-                  style={{ color: "var(--accent)" }}
-                />
-                Word (.docx)
+                App PWA sin internet
               </span>
             </div>
           </div>
